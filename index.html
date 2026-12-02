@@ -1,0 +1,927 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RV Management</title>
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 12px;
+    width: 100%;
+    min-height: 100%;
+    font-family: Arial, sans-serif;
+    background: #f3f4f6;
+    overflow-x: hidden;
+}
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    margin: auto;
+}
+
+.home {
+    min-height: 85vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.rv-button {
+    width: min(220px, 80%);
+    min-height: 75px;
+    font-size: 25px;
+    font-weight: bold;
+    border: none;
+    border-radius: 10px;
+    background: #174a7e;
+    color: white;
+    cursor: pointer;
+}
+
+.card {
+    width: 100%;
+    background: white;
+    padding: 18px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px #00000012;
+}
+
+h2 { text-align: center; margin-top: 5px; }
+
+label {
+    display: block;
+    font-weight: bold;
+    margin-top: 13px;
+    margin-bottom: 5px;
+}
+
+input {
+    width: 100%;
+    min-width: 0;
+    padding: 11px;
+    border: 1px solid #bbb;
+    border-radius: 5px;
+    font-size: 16px;
+    background: white;
+}
+
+button { cursor: pointer; }
+
+.action-button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 5px;
+    background: #174a7e;
+    color: white;
+    font-size: 16px;
+}
+
+.add-button {
+    width: 42px;
+    height: 42px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 5px;
+    background: #198754;
+    color: white;
+    font-size: 24px;
+}
+
+.delete-item {
+    width: 100%;
+    padding: 8px;
+    margin-top: 5px;
+    border: none;
+    border-radius: 4px;
+    background: #dc3545;
+    color: white;
+}
+
+.secondary-button { background: #555; }
+
+.item-row {
+    display: grid;
+    grid-template-columns: 2fr 0.8fr 1.5fr 0.8fr;
+    gap: 7px;
+    margin-top: 10px;
+    align-items: end;
+}
+
+.item-heading {
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.history-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #ddd;
+    padding: 12px 0;
+}
+
+.history-actions { display: flex; gap: 6px; }
+
+.history-actions button {
+    padding: 7px 10px;
+    border: none;
+    border-radius: 4px;
+    color: white;
+}
+
+.edit-button { background: #198754; }
+.delete-button { background: #dc3545; }
+
+.paper {
+    width: 100%;
+    max-width: 210mm;
+    min-height: 297mm;
+    background: white;
+    margin: 15px auto;
+    padding: 18mm;
+    color: black;
+}
+
+.voucher-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 35px;
+}
+
+.voucher-details {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 25px;
+}
+
+.voucher-details td {
+    padding: 9px 5px;
+    vertical-align: top;
+}
+
+.voucher-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.voucher-table th,
+.voucher-table td {
+    border: 1px solid black;
+    padding: 9px 5px;
+    text-align: left;
+    font-size: 13px;
+}
+
+.voucher-table th { text-align: center; }
+
+.signature-area {
+    margin-top: 90px;
+    text-align: right;
+    line-height: 2;
+}
+
+.signature-area div {
+    margin-bottom: 35px;
+    font-weight: bold;
+}
+
+.preview-actions {
+    max-width: 750px;
+    margin: 15px auto;
+    display: flex;
+    gap: 10px;
+}
+
+.preview-actions button {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 5px;
+    background: #174a7e;
+    color: white;
+    font-size: 16px;
+}
+
+#loginArea, #home, #formArea, #previewArea {
+    display: none;
+}
+
+#loginArea { display: block; }
+
+#status {
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    margin-top: 10px;
+}
+
+@media(max-width:600px) {
+    html, body { padding: 8px; }
+    .card { padding: 12px; }
+
+    .item-row {
+        grid-template-columns: 1.5fr 0.7fr;
+        gap: 8px;
+    }
+
+    .item-row > div { min-width: 0; }
+    .item-heading { font-size: 11px; }
+
+    .paper {
+        padding: 12px;
+        min-height: auto;
+    }
+
+    .voucher-title { font-size: 18px; }
+
+    .voucher-table th,
+    .voucher-table td {
+        padding: 6px 3px;
+        font-size: 11px;
+        overflow-wrap: anywhere;
+    }
+
+    .preview-actions { gap: 6px; }
+
+    .preview-actions button {
+        padding: 10px 5px;
+        font-size: 14px;
+    }
+}
+
+@page {
+    size: A4 portrait;
+    margin: 0;
+}
+
+@media print {
+    html, body {
+        width: 210mm;
+        min-height: 297mm;
+        margin: 0;
+        padding: 0;
+        background: white;
+        overflow: visible;
+    }
+
+    #loginArea, #home, #formArea,
+    #historyArea, .preview-actions {
+        display: none !important;
+    }
+
+    #previewArea { display: block !important; }
+
+    .paper {
+        width: 210mm;
+        min-height: 297mm;
+        max-width: none;
+        margin: 0;
+        padding: 18mm;
+        box-shadow: none;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div id="loginArea">
+        <div class="card">
+            <h2>RV Management Login</h2>
+
+            <label>Email</label>
+            <input type="email" id="loginEmail"
+                   placeholder="Enter your email">
+
+            <label>Password</label>
+            <input type="password" id="loginPassword"
+                   placeholder="Enter your password">
+
+            <button class="action-button" id="loginButton"
+                    onclick="loginUser()">Login</button>
+
+            <p id="loginMessage"></p>
+        </div>
+    </div>
+
+    <!-- HOME -->
+    <div class="home" id="home">
+        <button class="rv-button" onclick="openRV()">RV</button>
+    </div>
+
+    <!-- RV FORM -->
+    <div id="formArea">
+
+        <div class="card">
+            <h2>Receipt Voucher</h2>
+
+            <label>RV Number</label>
+            <input type="text" id="rvNumber"
+                   value="RV/Ex/2026/01">
+
+            <label>Received From</label>
+            <input type="text" id="receivedFrom">
+
+            <label>Date (DD/MM/YYYY)</label>
+            <input type="text" id="rvDate"
+                   placeholder="DD/MM/YYYY" maxlength="10">
+
+            <label>Bill No.</label>
+            <input type="text" id="billNo">
+
+            <label>Item Details</label>
+            <div id="itemsContainer"></div>
+
+            <button class="add-button" onclick="addItem()">+</button>
+
+            <button class="action-button" onclick="showPreview()">
+                Preview Voucher
+            </button>
+
+            <button class="action-button" id="saveButton"
+                    onclick="saveVoucher()">
+                Save
+            </button>
+
+            <button class="action-button secondary-button"
+                    onclick="goHome()">Back</button>
+
+            <p id="status"></p>
+        </div>
+
+        <div class="card" id="historyArea">
+            <h2>Saved RV History</h2>
+            <div id="historyList"></div>
+        </div>
+
+    </div>
+
+    <!-- PREVIEW -->
+    <div id="previewArea">
+
+        <div class="paper">
+
+            <div class="voucher-title">RECEIPT VOUCHER</div>
+
+            <table class="voucher-details">
+                <tr>
+                    <td><strong>RV Number:</strong></td>
+                    <td id="pRVNumber"></td>
+                </tr>
+                <tr>
+                    <td><strong>Received From:</strong></td>
+                    <td id="pReceivedFrom"></td>
+                </tr>
+                <tr>
+                    <td><strong>Date:</strong></td>
+                    <td id="pDate"></td>
+                </tr>
+                <tr>
+                    <td><strong>Bill No.:</strong></td>
+                    <td id="pBillNo"></td>
+                </tr>
+            </table>
+
+            <table class="voucher-table">
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Item Name</th>
+                        <th>Quantity</th>
+                        <th>Ledger Name</th>
+                        <th>Page No.</th>
+                    </tr>
+                </thead>
+                <tbody id="previewItems"></tbody>
+            </table>
+
+            <div class="signature-area">
+                <div>Received By</div>
+                <div>Countersigned By</div>
+            </div>
+
+        </div>
+
+        <div class="preview-actions">
+            <button onclick="window.print()">Print</button>
+            <button onclick="backToForm()">Back</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+import {
+    getFirestore,
+    collection,
+    getDocs,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    doc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+
+// FIREBASE CONFIGURATION
+
+const firebaseConfig = {
+    apiKey: "AIzaSyBW1g1BT_KrKmcLyWbwKAeX0r_rfEWj4S8",
+    authDomain: "ncc-adb12.firebaseapp.com",
+    projectId: "ncc-adb12",
+    storageBucket: "ncc-adb12.firebasestorage.app",
+    messagingSenderId: "468309546082",
+    appId: "1:468309546082:web:5f8722cac870e92c1aed3b",
+    measurementId: "G-0W5JHF9C2H"
+};
+
+
+// INITIALIZE FIREBASE
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const voucherCollection = collection(db, "rv_vouchers");
+
+let vouchers = [];
+let itemCount = 0;
+let editingId = null;
+let currentUser = null;
+
+
+// LOGIN
+
+window.loginUser = async function() {
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const message = document.getElementById("loginMessage");
+    const button = document.getElementById("loginButton");
+
+    if (!email || !password) {
+        message.textContent = "Enter email and password.";
+        return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Logging in...";
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+        message.textContent = "Login failed: " + error.message;
+        button.disabled = false;
+    }
+};
+
+
+// AUTHENTICATION CHECK
+
+onAuthStateChanged(auth, async user => {
+
+    currentUser = user;
+
+    if (user) {
+
+        document.getElementById("loginArea").style.display = "none";
+        document.getElementById("home").style.display = "flex";
+
+        await loadVouchers();
+
+    } else {
+
+        vouchers = [];
+
+        document.getElementById("loginArea").style.display = "block";
+        document.getElementById("home").style.display = "none";
+        document.getElementById("formArea").style.display = "none";
+        document.getElementById("previewArea").style.display = "none";
+    }
+});
+
+
+// LOAD ONLINE RECORDS
+
+async function loadVouchers() {
+
+    try {
+
+        const snapshot = await getDocs(voucherCollection);
+
+        vouchers = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+        }));
+
+        renderHistory();
+
+    } catch (error) {
+
+        alert("Unable to load RV history: " + error.message);
+    }
+}
+
+
+// LOGOUT
+
+window.logoutUser = async function() {
+    await signOut(auth);
+};
+
+
+// OPEN RV
+
+window.openRV = function() {
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("formArea").style.display = "block";
+    document.getElementById("previewArea").style.display = "none";
+
+    if (itemCount === 0) addItem();
+
+    renderHistory();
+};
+
+
+// BACK HOME
+
+window.goHome = function() {
+
+    document.getElementById("home").style.display = "flex";
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+};
+
+
+// ADD ITEM
+
+window.addItem = function(data = {}) {
+
+    itemCount++;
+
+    const row = document.createElement("div");
+    row.className = "item-row";
+
+    const fields = [
+        ["Item Name", "itemName", data.name || ""],
+        ["Quantity", "itemQty", data.qty || ""],
+        ["Ledger Name", "itemLedger", data.ledger || ""],
+        ["Page No.", "itemPage", data.page || ""]
+    ];
+
+    fields.forEach((field, index) => {
+
+        const div = document.createElement("div");
+
+        const heading = document.createElement("div");
+        heading.className = "item-heading";
+        heading.textContent = field[0];
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = field[1];
+        input.value = field[2];
+
+        div.appendChild(heading);
+        div.appendChild(input);
+
+        if (index === 3) {
+            const remove = document.createElement("button");
+            remove.className = "delete-item";
+            remove.textContent = "X";
+            remove.onclick = () => row.remove();
+            div.appendChild(remove);
+        }
+
+        row.appendChild(div);
+    });
+
+    document.getElementById("itemsContainer").appendChild(row);
+};
+
+
+// ESCAPE HTML
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[char]);
+}
+
+
+// GET FORM DATA
+
+function getFormData() {
+
+    const items = [];
+
+    document.querySelectorAll(".item-row").forEach(row => {
+
+        items.push({
+            name: row.querySelector(".itemName").value,
+            qty: row.querySelector(".itemQty").value,
+            ledger: row.querySelector(".itemLedger").value,
+            page: row.querySelector(".itemPage").value
+        });
+    });
+
+    return {
+        rvNumber: document.getElementById("rvNumber").value.trim(),
+        receivedFrom: document.getElementById("receivedFrom").value.trim(),
+        date: document.getElementById("rvDate").value.trim(),
+        billNo: document.getElementById("billNo").value.trim(),
+        items: items
+    };
+}
+
+
+// VALIDATE DATE
+
+function validDate(date) {
+
+    const match = date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+    if (!match) return false;
+
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+
+    const test = new Date(year, month - 1, day);
+
+    return test.getFullYear() === year &&
+           test.getMonth() === month - 1 &&
+           test.getDate() === day;
+}
+
+
+// SAVE ONLINE
+
+window.saveVoucher = async function() {
+
+    const data = getFormData();
+
+    if (!data.rvNumber) {
+        alert("Please enter RV Number");
+        return;
+    }
+
+    if (!validDate(data.date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    const duplicate = vouchers.some(v =>
+        v.rvNumber.toLowerCase() === data.rvNumber.toLowerCase() &&
+        v.id !== editingId
+    );
+
+    if (duplicate) {
+        alert("This RV Number already exists");
+        return;
+    }
+
+    const button = document.getElementById("saveButton");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        if (editingId) {
+
+            await updateDoc(doc(db, "rv_vouchers", editingId), data);
+
+        } else {
+
+            await addDoc(voucherCollection, data);
+        }
+
+        alert("RV Saved Successfully");
+
+        editingId = null;
+        resetForm();
+
+        await loadVouchers();
+
+    } catch (error) {
+
+        alert("Save failed: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save";
+    }
+};
+
+
+// RESET FORM
+
+function resetForm() {
+
+    document.getElementById("rvNumber").value = "RV/Ex/2026/01";
+    document.getElementById("receivedFrom").value = "";
+    document.getElementById("rvDate").value = "";
+    document.getElementById("billNo").value = "";
+    document.getElementById("itemsContainer").innerHTML = "";
+
+    itemCount = 0;
+    editingId = null;
+
+    addItem();
+}
+
+
+// HISTORY
+
+function renderHistory() {
+
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+
+    if (vouchers.length === 0) {
+        list.textContent = "No saved RV records.";
+        return;
+    }
+
+    vouchers.sort((a, b) =>
+        String(b.rvNumber).localeCompare(String(a.rvNumber))
+    );
+
+    vouchers.forEach(voucher => {
+
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        const details = document.createElement("div");
+        details.textContent = voucher.rvNumber + " | " + voucher.date;
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const edit = document.createElement("button");
+        edit.className = "edit-button";
+        edit.textContent = "Edit";
+        edit.onclick = () => editVoucher(voucher.id);
+
+        const remove = document.createElement("button");
+        remove.className = "delete-button";
+        remove.textContent = "Delete";
+        remove.onclick = () => deleteVoucher(voucher.id);
+
+        actions.appendChild(edit);
+        actions.appendChild(remove);
+
+        div.appendChild(details);
+        div.appendChild(actions);
+
+        list.appendChild(div);
+    });
+}
+
+
+// EDIT VOUCHER
+
+window.editVoucher = function(id) {
+
+    const voucher = vouchers.find(v => v.id === id);
+    if (!voucher) return;
+
+    editingId = id;
+
+    document.getElementById("rvNumber").value = voucher.rvNumber;
+    document.getElementById("receivedFrom").value = voucher.receivedFrom;
+    document.getElementById("rvDate").value = voucher.date;
+    document.getElementById("billNo").value = voucher.billNo;
+
+    document.getElementById("itemsContainer").innerHTML = "";
+    itemCount = 0;
+
+    (voucher.items || []).forEach(item => addItem(item));
+
+    if (!voucher.items || voucher.items.length === 0) addItem();
+
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("formArea").style.display = "block";
+    document.getElementById("home").style.display = "none";
+
+    window.scrollTo(0, 0);
+};
+
+
+// DELETE VOUCHER
+
+window.deleteVoucher = async function(id) {
+
+    if (!confirm("Are you sure you want to delete this RV?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "rv_vouchers", id));
+
+        await loadVouchers();
+
+        alert("RV Deleted Successfully");
+
+    } catch (error) {
+
+        alert("Delete failed: " + error.message);
+    }
+};
+
+
+// PREVIEW
+
+window.showPreview = function() {
+
+    const data = getFormData();
+
+    if (!data.rvNumber) {
+        alert("Please enter RV Number");
+        return;
+    }
+
+    if (!validDate(data.date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    document.getElementById("pRVNumber").textContent = data.rvNumber;
+    document.getElementById("pReceivedFrom").textContent = data.receivedFrom;
+    document.getElementById("pDate").textContent = data.date;
+    document.getElementById("pBillNo").textContent = data.billNo;
+
+    const tbody = document.getElementById("previewItems");
+    tbody.innerHTML = "";
+
+    data.items.forEach((item, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td style="text-align:center">${index + 1}</td>
+            <td>${escapeHTML(item.name)}</td>
+            <td style="text-align:center">${escapeHTML(item.qty)}</td>
+            <td>${escapeHTML(item.ledger)}</td>
+            <td style="text-align:center">${escapeHTML(item.page)}</td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "block";
+
+    window.scrollTo(0, 0);
+};
+
+
+// BACK TO FORM
+
+window.backToForm = function() {
+
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("formArea").style.display = "block";
+
+    window.scrollTo(0, 0);
+};
+
+</script>
+
+</body>
+</html>
