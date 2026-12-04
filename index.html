@@ -319,6 +319,116 @@ button { cursor: pointer; }
         box-shadow: none;
     }
 }
+/* SSCD MODULE */
+
+#sscdArea, #sscdPrintArea {
+    display: none;
+}
+
+.sscd-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+}
+
+.sscd-table th,
+.sscd-table td {
+    border: 1px solid #ccc;
+    padding: 9px 6px;
+    text-align: left;
+    font-size: 14px;
+}
+
+.sscd-table th {
+    background: #e9eef5;
+}
+
+.sscd-edit {
+    background: #198754;
+    color: white;
+    border: none;
+    padding: 7px;
+    border-radius: 4px;
+}
+
+.sscd-delete {
+    background: #dc3545;
+    color: white;
+    border: none;
+    padding: 7px;
+    border-radius: 4px;
+}
+
+.sscd-summary {
+    background: #eef4f9;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+}
+
+.sscd-summary div {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    gap: 10px;
+}
+
+.sscd-print-title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 25px;
+}
+
+.sscd-print-section {
+    margin-top: 25px;
+}
+
+@media(max-width:600px) {
+    .sscd-table th,
+    .sscd-table td {
+        font-size: 11px;
+        padding: 6px 3px;
+        overflow-wrap: anywhere;
+    }
+
+    .sscd-table-wrap {
+        overflow-x: auto;
+    }
+}
+
+@media print {
+    #sscdArea {
+        display: none !important;
+    }
+
+    #sscdPrintArea {
+        display: none !important;
+    }
+
+    #sscdPrintArea.printing {
+        display: block !important;
+    }
+
+    #sscdPrintArea .paper {
+        width: 210mm;
+        max-width: none;
+        min-height: 297mm;
+        margin: 0;
+        padding: 15mm;
+    }
+
+    #sscdPrintArea .sscd-table th,
+    #sscdPrintArea .sscd-table td {
+        border: 1px solid black;
+        font-size: 11px;
+        padding: 7px 5px;
+    }
+
+    #sscdPrintArea tr {
+        break-inside: avoid;
+    }
+}
 </style>
 </head>
 
@@ -350,11 +460,15 @@ button { cursor: pointer; }
     <div class="home" id="home">
     <button class="rv-button" onclick="openRV()">RV</button>
     <button class="iv-button" onclick="openIV()">IV</button>
-
+    
     <button class="iv-button"
-    onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pdf', '_blank')">
-        CAMP Ledger
-    </button>
+onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pdf', '_blank')">
+Camp Ledger
+</button>
+    <button class="iv-button" style="background:#7952a3"
+        onclick="openSSCD()">
+    SSCD
+</button>
 </div>
 
     <!-- ================= RV MODULE ================= -->
@@ -552,7 +666,193 @@ button { cursor: pointer; }
             <button onclick="backToIVForm()">Back</button>
         </div>
     </div>
+<!-- SSCD MODULE -->
 
+<div id="sscdArea">
+
+    <div class="card">
+        <h2>SSCD FUND MANAGEMENT</h2>
+
+        <button class="action-button secondary-button"
+                onclick="goHome()">Back to Home</button>
+    </div>
+
+    <!-- FUND RECEIVED -->
+
+    <div class="card">
+        <h2>Fund Received</h2>
+
+        <label>Date (DD/MM/YYYY)</label>
+        <input type="text" id="sscdFundDate"
+               placeholder="DD/MM/YYYY" maxlength="10">
+
+        <label>Fund Amount (₹)</label>
+        <input type="number" id="sscdFundAmount"
+               placeholder="Enter amount" min="0" step="0.01">
+
+        <button class="action-button" id="sscdFundSave"
+                onclick="saveSSCDFund()">Save Fund</button>
+
+        <button class="action-button secondary-button"
+                onclick="resetSSCDFund()">Clear</button>
+
+        <h3>Fund Received Details</h3>
+
+        <div class="sscd-table-wrap">
+            <table class="sscd-table">
+                <thead>
+                    <tr>
+                        <th>Sr.</th>
+                        <th>Date</th>
+                        <th>Amount (₹)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="sscdFundHistory"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- EXPENDITURE -->
+
+    <div class="card">
+        <h2>Expenditure</h2>
+
+        <label>Date of Activity (DD/MM/YYYY)</label>
+        <input type="text" id="sscdExpDate"
+               placeholder="DD/MM/YYYY" maxlength="10">
+
+        <label>Name of Activity</label>
+        <input type="text" id="sscdActivity"
+               placeholder="Enter activity name">
+
+        <label>Expenditure Remarks</label>
+        <input type="text" id="sscdRemarks"
+               placeholder="Enter expenditure remarks">
+
+        <label>Amount (₹)</label>
+        <input type="number" id="sscdExpAmount"
+               placeholder="Enter amount" min="0" step="0.01">
+
+        <button class="action-button" id="sscdExpSave"
+                onclick="saveSSCDExp()">Save Expenditure</button>
+
+        <button class="action-button secondary-button"
+                onclick="resetSSCDExp()">Clear</button>
+
+        <h3>Expenditure Details</h3>
+
+        <div class="sscd-table-wrap">
+            <table class="sscd-table">
+                <thead>
+                    <tr>
+                        <th>Sr.</th>
+                        <th>Date</th>
+                        <th>Name of Activity</th>
+                        <th>Remarks</th>
+                        <th>Amount (₹)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="sscdExpHistory"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- BALANCE -->
+
+    <div class="card">
+        <h2>Fund Balance</h2>
+
+        <div class="sscd-summary">
+            <div>
+                <strong>Total Fund Received</strong>
+                <strong id="sscdTotalFund">₹0.00</strong>
+            </div>
+
+            <div>
+                <strong>Total Expenditure</strong>
+                <strong id="sscdTotalExp">₹0.00</strong>
+            </div>
+
+            <hr>
+
+            <div>
+                <strong>Remaining Balance</strong>
+                <strong id="sscdBalance"
+                       style="color:green;font-size:20px">
+                    ₹0.00
+                </strong>
+            </div>
+        </div>
+
+        <button class="action-button"
+                onclick="printSSCDStatement()">
+            Print Full Statement (A4 )
+        </button>
+    </div>
+
+</div>
+
+<!-- SSCD PRINT STATEMENT -->
+
+<div id="sscdPrintArea">
+    <div class="paper">
+
+        <div class="sscd-print-title">
+            SSCD FUND STATEMENT
+        </div>
+
+        <div class="sscd-print-section">
+            <h3>1. FUND RECEIVED</h3>
+            <table class="sscd-table">
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Date</th>
+                        <th>Amount (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="sscdPrintFunds"></tbody>
+            </table>
+        </div>
+
+        <div class="sscd-print-section">
+            <h3>2. EXPENDITURE</h3>
+            <table class="sscd-table">
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Date</th>
+                        <th>Name of Activity</th>
+                        <th>Expenditure Remarks</th>
+                        <th>Amount (₹)</th>
+                    </tr>
+                </thead>
+                <tbody id="sscdPrintExp"></tbody>
+            </table>
+        </div>
+
+        <div class="sscd-print-section">
+            <h3>3. BALANCE</h3>
+            <table class="sscd-table">
+                <tr>
+                    <th>Total Fund Received</th>
+                    <td id="sscdPrintTotalFund"></td>
+                </tr>
+                <tr>
+                    <th>Total Expenditure</th>
+                    <td id="sscdPrintTotalExp"></td>
+                </tr>
+                <tr>
+                    <th>Remaining Balance</th>
+                    <td id="sscdPrintBalance"></td>
+                </tr>
+            </table>
+        </div>
+
+    </div>
+</div>
 </div>
 
 <script type="module">
@@ -599,6 +899,16 @@ const db = getFirestore(app);
 
 const voucherCollection = collection(db, "rv_vouchers");
 const ivCollection = collection(db, "iv_vouchers");
+// SSCD COLLECTIONS
+
+const sscdFundCollection = collection(db, "sscd_funds");
+const sscdExpCollection = collection(db, "sscd_expenditures");
+
+let sscdFunds = [];
+let sscdExpenses = [];
+
+let sscdFundEditingId = null;
+let sscdExpEditingId = null;
 
 let vouchers = [];
 let ivVouchers = [];
@@ -651,6 +961,7 @@ onAuthStateChanged(auth, async user => {
 
         await loadVouchers();
         await loadIVVouchers();
+        await loadSSCDRecords();
 
         document.getElementById("loginButton").disabled = false;
 
@@ -658,6 +969,11 @@ onAuthStateChanged(auth, async user => {
 
         vouchers = [];
         ivVouchers = [];
+        sscdFunds = [];
+sscdExpenses = [];
+
+document.getElementById("sscdArea").style.display = "none";
+document.getElementById("sscdPrintArea").style.display = "none";
 
         document.getElementById("loginArea").style.display = "block";
         document.getElementById("home").style.display = "none";
@@ -729,6 +1045,7 @@ window.openRV = function() {
     document.getElementById("ivFormArea").style.display = "none";
     document.getElementById("previewArea").style.display = "none";
     document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
 
     if (itemCount === 0) addItem();
 
@@ -745,6 +1062,7 @@ window.openIV = function() {
     document.getElementById("ivFormArea").style.display = "block";
     document.getElementById("previewArea").style.display = "none";
     document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
 
     if (ivItemCount === 0) addIVItem();
 
@@ -761,6 +1079,8 @@ window.goHome = function() {
     document.getElementById("ivFormArea").style.display = "none";
     document.getElementById("previewArea").style.display = "none";
     document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
+document.getElementById("sscdPrintArea").style.display = "none";
 
     editingId = null;
     ivEditingId = null;
@@ -1429,6 +1749,460 @@ window.printVoucher = function(id) {
     window.print();
 
     area.classList.remove("printing");
+};
+
+// ================= SSCD FUNCTIONS =================
+
+// OPEN SSCD
+
+window.openSSCD = function() {
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "block";
+    document.getElementById("sscdPrintArea").style.display = "none";
+
+    resetSSCDFund();
+    resetSSCDExp();
+
+    renderSSCDRecords();
+
+    window.scrollTo(0, 0);
+};
+
+
+// LOAD RECORDS
+
+async function loadSSCDRecords() {
+
+    try {
+
+        const fundSnapshot = await getDocs(sscdFundCollection);
+        const expSnapshot = await getDocs(sscdExpCollection);
+
+        sscdFunds = fundSnapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+        }));
+
+        sscdExpenses = expSnapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+        }));
+
+        renderSSCDRecords();
+
+    } catch(error) {
+
+        alert("Unable to load SSCD records: " + error.message);
+    }
+}
+
+
+// CURRENCY FORMAT
+
+function sscdMoney(amount) {
+
+    return Number(amount || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+
+
+// RENDER RECORDS
+
+function renderSSCDRecords() {
+
+    const fundBody = document.getElementById("sscdFundHistory");
+    const expBody = document.getElementById("sscdExpHistory");
+
+    fundBody.innerHTML = "";
+    expBody.innerHTML = "";
+
+    sscdFunds.forEach((fund, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${escapeHTML(fund.date)}</td>
+            <td>${sscdMoney(fund.amount)}</td>
+            <td>
+                <button class="sscd-edit"
+                    onclick="editSSCDFund('${fund.id}')">Edit</button>
+                <button class="sscd-delete"
+                    onclick="deleteSSCDFund('${fund.id}')">Delete</button>
+            </td>
+        `;
+
+        fundBody.appendChild(tr);
+    });
+
+    sscdExpenses.forEach((expense, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${escapeHTML(expense.date)}</td>
+            <td>${escapeHTML(expense.activity)}</td>
+            <td>${escapeHTML(expense.remarks)}</td>
+            <td>${sscdMoney(expense.amount)}</td>
+            <td>
+                <button class="sscd-edit"
+                    onclick="editSSCDExp('${expense.id}')">Edit</button>
+                <button class="sscd-delete"
+                    onclick="deleteSSCDExp('${expense.id}')">Delete</button>
+            </td>
+        `;
+
+        expBody.appendChild(tr);
+    });
+
+    if (!sscdFunds.length) {
+        fundBody.innerHTML =
+            '<tr><td colspan="4">No fund records found</td></tr>';
+    }
+
+    if (!sscdExpenses.length) {
+        expBody.innerHTML =
+            '<tr><td colspan="6">No expenditure records found</td></tr>';
+    }
+
+    updateSSCDBalance();
+}
+
+
+// UPDATE BALANCE
+
+function updateSSCDBalance() {
+
+    const totalFund = sscdFunds.reduce(
+        (sum, item) => sum + Number(item.amount || 0), 0
+    );
+
+    const totalExp = sscdExpenses.reduce(
+        (sum, item) => sum + Number(item.amount || 0), 0
+    );
+
+    const balance = totalFund - totalExp;
+
+    document.getElementById("sscdTotalFund").textContent =
+        "₹" + sscdMoney(totalFund);
+
+    document.getElementById("sscdTotalExp").textContent =
+        "₹" + sscdMoney(totalExp);
+
+    document.getElementById("sscdBalance").textContent =
+        "₹" + sscdMoney(balance);
+
+    document.getElementById("sscdBalance").style.color =
+        balance < 0 ? "#dc3545" : "#198754";
+}
+
+
+// RESET FUND FORM
+
+window.resetSSCDFund = function() {
+
+    document.getElementById("sscdFundDate").value = "";
+    document.getElementById("sscdFundAmount").value = "";
+
+    sscdFundEditingId = null;
+
+    const button = document.getElementById("sscdFundSave");
+    button.textContent = "Save Fund";
+};
+
+
+// SAVE FUND
+
+window.saveSSCDFund = async function() {
+
+    const date = document.getElementById("sscdFundDate").value.trim();
+    const amount = Number(
+        document.getElementById("sscdFundAmount").value
+    );
+
+    if (!validDate(date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid fund amount");
+        return;
+    }
+
+    const data = { date, amount };
+
+    const button = document.getElementById("sscdFundSave");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        if (sscdFundEditingId) {
+
+            await updateDoc(
+                doc(db, "sscd_funds", sscdFundEditingId), data
+            );
+
+        } else {
+
+            await addDoc(sscdFundCollection, data);
+        }
+
+        await loadSSCDRecords();
+        resetSSCDFund();
+
+        alert("Fund record saved successfully");
+
+    } catch(error) {
+
+        alert("Fund save failed: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Fund";
+    }
+};
+
+
+// EDIT FUND
+
+window.editSSCDFund = function(id) {
+
+    const fund = sscdFunds.find(item => item.id === id);
+    if (!fund) return;
+
+    sscdFundEditingId = id;
+
+    document.getElementById("sscdFundDate").value = fund.date;
+    document.getElementById("sscdFundAmount").value = fund.amount;
+
+    document.getElementById("sscdFundSave").textContent =
+        "Update Fund";
+
+    window.scrollTo(0, 0);
+};
+
+
+// DELETE FUND
+
+window.deleteSSCDFund = async function(id) {
+
+    if (!confirm("Delete this fund receipt?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "sscd_funds", id));
+
+        await loadSSCDRecords();
+
+        alert("Fund record deleted");
+
+    } catch(error) {
+
+        alert("Delete failed: " + error.message);
+    }
+};
+
+
+// RESET EXPENDITURE FORM
+
+window.resetSSCDExp = function() {
+
+    document.getElementById("sscdExpDate").value = "";
+    document.getElementById("sscdActivity").value = "";
+    document.getElementById("sscdRemarks").value = "";
+    document.getElementById("sscdExpAmount").value = "";
+
+    sscdExpEditingId = null;
+
+    document.getElementById("sscdExpSave").textContent =
+        "Save Expenditure";
+};
+
+
+// SAVE EXPENDITURE
+
+window.saveSSCDExp = async function() {
+
+    const date = document.getElementById("sscdExpDate").value.trim();
+    const activity = document.getElementById("sscdActivity").value.trim();
+    const remarks = document.getElementById("sscdRemarks").value.trim();
+    const amount = Number(
+        document.getElementById("sscdExpAmount").value
+    );
+
+    if (!validDate(date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    if (!activity) {
+        alert("Enter the activity name");
+        return;
+    }
+
+    if (!remarks) {
+        alert("Enter expenditure remarks");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid expenditure amount");
+        return;
+    }
+
+    const data = { date, activity, remarks, amount };
+
+    const button = document.getElementById("sscdExpSave");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        if (sscdExpEditingId) {
+
+            await updateDoc(
+                doc(db, "sscd_expenditures", sscdExpEditingId), data
+            );
+
+        } else {
+
+            await addDoc(sscdExpCollection, data);
+        }
+
+        await loadSSCDRecords();
+        resetSSCDExp();
+
+        alert("Expenditure saved successfully");
+
+    } catch(error) {
+
+        alert("Expenditure save failed: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Expenditure";
+    }
+};
+
+
+// EDIT EXPENDITURE
+
+window.editSSCDExp = function(id) {
+
+    const expense = sscdExpenses.find(item => item.id === id);
+    if (!expense) return;
+
+    sscdExpEditingId = id;
+
+    document.getElementById("sscdExpDate").value = expense.date;
+    document.getElementById("sscdActivity").value = expense.activity;
+    document.getElementById("sscdRemarks").value = expense.remarks;
+    document.getElementById("sscdExpAmount").value = expense.amount;
+
+    document.getElementById("sscdExpSave").textContent =
+        "Update Expenditure";
+
+    window.scrollTo(0, 0);
+};
+
+
+// DELETE EXPENDITURE
+
+window.deleteSSCDExp = async function(id) {
+
+    if (!confirm("Delete this expenditure record?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "sscd_expenditures", id));
+
+        await loadSSCDRecords();
+
+        alert("Expenditure deleted");
+
+    } catch(error) {
+
+        alert("Delete failed: " + error.message);
+    }
+};
+
+
+// PRINT FULL SSCD STATEMENT
+
+window.printSSCDStatement = function() {
+
+    const printArea = document.getElementById("sscdPrintArea");
+
+    if (!printArea) {
+        alert("Print area not found!");
+        return;
+    }
+
+    const fundBody = document.getElementById("sscdPrintFunds");
+    const expBody = document.getElementById("sscdPrintExp");
+
+    fundBody.innerHTML = "";
+    expBody.innerHTML = "";
+
+    let totalFund = 0;
+    let totalExp = 0;
+
+    sscdFunds.forEach((fund, index) => {
+        totalFund += Number(fund.amount || 0);
+
+        fundBody.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(fund.date)}</td>
+                <td>${sscdMoney(fund.amount)}</td>
+            </tr>
+        `;
+    });
+
+    sscdExpenses.forEach((expense, index) => {
+        totalExp += Number(expense.amount || 0);
+
+        expBody.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(expense.date)}</td>
+                <td>${escapeHTML(expense.activity)}</td>
+                <td>${escapeHTML(expense.remarks)}</td>
+                <td>${sscdMoney(expense.amount)}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("sscdPrintTotalFund").textContent =
+        "₹" + sscdMoney(totalFund);
+
+    document.getElementById("sscdPrintTotalExp").textContent =
+        "₹" + sscdMoney(totalExp);
+
+    document.getElementById("sscdPrintBalance").textContent =
+        "₹" + sscdMoney(totalFund - totalExp);
+
+    printArea.classList.add("printing");
+
+    window.addEventListener("afterprint", function cleanup() {
+        printArea.classList.remove("printing");
+    }, { once: true });
+
+    setTimeout(function() {
+        window.print();
+    }, 500);
 };
 
 
