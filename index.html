@@ -2146,21 +2146,37 @@ function setupTADAControls(){
   document.getElementById("onEndPlace").addEventListener("change",calculateTADA);
   ["onEndOther","onFare","retFare"].forEach(id=>document.getElementById(id).addEventListener("input",calculateTADA));
 }
-window.openTADA=function(){
+window.openTADA=async function(){
   ["home","formArea","ivFormArea","previewArea","ivPreviewArea","sscdArea","sscdPrintArea"].forEach(id=>document.getElementById(id).style.display="none");
   document.getElementById("tadaArea").style.display="block";
-  loadTADAExcel();
+  await loadTADAExcel();
+ 
+ 
   document.getElementById("onStartDate").addEventListener("change", function() {
+    
     if (!tadaWorkbook) return;
-
-    const sheet = tadaWorkbook.Sheets["inner"];
+    
+    const sheetName = tadaWorkbook.SheetNames.find(
+        name => name.trim().toLowerCase() === "inner"
+    );
+    
+    const sheet = sheetName ? tadaWorkbook.Sheets[sheetName] : null;
+    
     if (!sheet) {
-        alert("Inner sheet not found in Excel file");
+        alert("Inner sheet not found.");
         return;
     }
-
-    sheet["G12"] = { t: "s", v: this.value };
+    
+    sheet["G12"] = {
+        t: "s",
+        v: this.value
+    };
+    
+    alert("Start date entered in Excel G12");
 });
+
+
+
   setupTADAControls(); renderTADACurrent(); renderTADAHistory(); calculateTADA(); window.scrollTo(0,0);
 };
 window.calculateTADA=function(){
