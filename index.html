@@ -2153,7 +2153,7 @@ window.openTADA=function(){
   document.getElementById("onStartDate").addEventListener("change", function() {
     if (!tadaWorkbook) return;
 
-    const sheet = tadaWorkbook.Sheets["Inner"];
+    const sheet = tadaWorkbook.Sheets["inner"];
     if (!sheet) {
         alert("Inner sheet not found in Excel file");
         return;
@@ -2253,7 +2253,7 @@ window.downloadTADAExcel = function() {
 
     const link = document.createElement("a");
     link.href = url;
-    link.download = "TADA_Updated.xlsx";
+    link.download = "TADA_Updated.xls";
     link.click();
 
     URL.revokeObjectURL(url);
