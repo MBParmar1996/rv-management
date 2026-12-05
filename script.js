@@ -1,0 +1,1225 @@
+
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {
+    getAuth,
+    signInWithEmailAndPassword,
+    onAuthStateChanged,
+    signOut
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {
+    getFirestore,
+    collection,
+    getDocs,
+    addDoc,
+    updateDoc,
+    deleteDoc,
+    doc
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+
+// FIREBASE CONFIGURATION
+const firebaseConfig = {
+    apiKey: "AIzaSyBW1g1BT_KrKmcLyWbwKAeX0r_rfEWj4S8",
+    authDomain: "ncc-adb12.firebaseapp.com",
+    projectId: "ncc-adb12",
+    storageBucket: "ncc-adb12.firebasestorage.app",
+    messagingSenderId: "468309546082",
+    appId: "1:468309546082:web:5f8722cac870e92c1aed3b",
+    measurementId: "G-0W5JHF9C2H"
+};
+// INITIALIZE FIREBASE
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const voucherCollection = collection(db, "rv_vouchers");
+const ivCollection = collection(db, "iv_vouchers");
+
+// SSCD COLLECTIONS
+const sscdFundCollection = collection(db, "sscd_funds");
+const sscdExpCollection = collection(db, "sscd_expenditures");
+let sscdFunds = [];
+let sscdExpenses = [];
+let sscdFundEditingId = null;
+let sscdExpEditingId = null;
+let vouchers = [];
+let ivVouchers = [];
+let itemCount = 0;
+let ivItemCount = 0;
+let editingId = null;
+let ivEditingId = null;
+let currentUser = null;
+
+// LOGIN
+window.loginUser = async function() {
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const message = document.getElementById("loginMessage");
+    const button = document.getElementById("loginButton");
+
+    if (!email || !password) {
+        message.textContent = "Enter email and password.";
+        return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Logging in...";
+
+    try {
+        await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+        message.textContent = "Login failed: " + error.message;
+        button.disabled = false;
+    }
+};
+// AUTHENTICATION CHECK
+onAuthStateChanged(auth, async user => {
+
+    currentUser = user;
+
+    if (user) {
+
+        document.getElementById("loginArea").style.display = "none";
+        document.getElementById("home").style.display = "flex";
+
+        await loadVouchers();
+        await loadIVVouchers();
+        await loadSSCDRecords();
+        
+
+        document.getElementById("loginButton").disabled = false;
+
+    } else {
+
+        vouchers = [];
+        ivVouchers = [];
+        sscdFunds = [];
+sscdExpenses = [];
+
+document.getElementById("sscdArea").style.display = "none";
+document.getElementById("sscdPrintArea").style.display = "none";
+
+
+
+        document.getElementById("loginArea").style.display = "block";
+        document.getElementById("home").style.display = "none";
+        document.getElementById("formArea").style.display = "none";
+        document.getElementById("ivFormArea").style.display = "none";
+        document.getElementById("previewArea").style.display = "none";
+        document.getElementById("ivPreviewArea").style.display = "none";
+
+        document.getElementById("loginButton").disabled = false;
+    }
+});
+// LOAD RV RECORDS
+async function loadVouchers() {
+
+    try {
+
+        const snapshot = await getDocs(voucherCollection);
+
+        vouchers = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+        }));
+
+        renderHistory();
+
+    } catch (error) {
+        alert("Unable to load RV history: " + error.message);
+    }
+}
+// LOAD IV RECORDS
+async function loadIVVouchers() {
+
+    try {
+
+        const snapshot = await getDocs(ivCollection);
+
+        ivVouchers = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+        }));
+
+        renderIVHistory();
+
+    } catch (error) {
+        alert("Unable to load IV history: " + error.message);
+    }
+}
+// LOGOUT
+window.logoutUser = async function() {
+    await signOut(auth);
+};
+// OPEN RV
+window.openRV = function() {
+
+    document.getElementById("home").style.display = "none";
+    
+
+    document.getElementById("formArea").style.display = "block";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
+
+    if (itemCount === 0) addItem();
+
+    renderHistory();
+};
+// OPEN IV
+window.openIV = function() {
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "block";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
+
+    if (ivItemCount === 0) addIVItem();
+
+    renderIVHistory();
+};
+
+
+// BACK HOME
+window.goHome = function() {
+
+    document.getElementById("home").style.display = "flex";
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
+document.getElementById("sscdPrintArea").style.display = "none";
+
+    editingId = null;
+    ivEditingId = null;
+};
+// ================= RV FUNCTIONS =================
+// ADD RV ITEM
+window.addItem = function(data = {}) {
+
+    itemCount++;
+
+    const row = document.createElement("div");
+    row.className = "item-row";
+
+    const fields = [
+        ["Item Name", "itemName", data.name || ""],
+        ["Quantity", "itemQty", data.qty || ""],
+        ["Ledger Name", "itemLedger", data.ledger || ""],
+        ["Page No.", "itemPage", data.page || ""]
+    ];
+
+    fields.forEach((field, index) => {
+
+        const div = document.createElement("div");
+
+        const heading = document.createElement("div");
+        heading.className = "item-heading";
+        heading.textContent = field[0];
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = field[1];
+        input.value = field[2];
+
+        div.appendChild(heading);
+        div.appendChild(input);
+
+        if (index === 3) {
+            const remove = document.createElement("button");
+            remove.className = "delete-item";
+            remove.textContent = "X";
+            remove.onclick = () => row.remove();
+            div.appendChild(remove);
+        }
+
+        row.appendChild(div);
+    });
+
+    document.getElementById("itemsContainer").appendChild(row);
+};
+// GET RV FORM DATA
+function getFormData() {
+
+    const items = [];
+
+    document.querySelectorAll("#itemsContainer .item-row").forEach(row => {
+
+        items.push({
+            name: row.querySelector(".itemName").value,
+            qty: row.querySelector(".itemQty").value,
+            ledger: row.querySelector(".itemLedger").value,
+            page: row.querySelector(".itemPage").value
+        });
+    });
+
+    return {
+        rvNumber: document.getElementById("rvNumber").value.trim(),
+        receivedFrom: document.getElementById("receivedFrom").value.trim(),
+        date: document.getElementById("rvDate").value.trim(),
+        billNo: document.getElementById("billNo").value.trim(),
+        items: items
+    };
+}
+// VALIDATE DATE
+function validDate(date) {
+
+    const match = date.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+
+    if (!match) return false;
+
+    const day = Number(match[1]);
+    const month = Number(match[2]);
+    const year = Number(match[3]);
+
+    const test = new Date(year, month - 1, day);
+
+    return test.getFullYear() === year &&
+           test.getMonth() === month - 1 &&
+           test.getDate() === day;
+}
+// SAVE RV
+window.saveVoucher = async function() {
+
+    const data = getFormData();
+
+    if (!data.rvNumber) {
+        alert("Please enter RV Number");
+        return;
+    }
+
+    if (!validDate(data.date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    const duplicate = vouchers.some(v =>
+        v.rvNumber.toLowerCase() === data.rvNumber.toLowerCase() &&
+        v.id !== editingId
+    );
+
+    if (duplicate) {
+        alert("This RV Number already exists");
+        return;
+    }
+
+    const button = document.getElementById("saveButton");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        if (editingId) {
+            await updateDoc(doc(db, "rv_vouchers", editingId), data);
+        } else {
+            await addDoc(voucherCollection, data);
+        }
+
+        alert("RV Saved Successfully");
+
+        editingId = null;
+        resetForm();
+
+        await loadVouchers();
+
+    } catch (error) {
+
+        alert("Save failed: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save";
+    }
+};
+// RESET RV FORM
+function resetForm() {
+
+    document.getElementById("rvNumber").value = "RV/Ex/2026/01";
+    document.getElementById("receivedFrom").value = "";
+    document.getElementById("rvDate").value = "";
+    document.getElementById("billNo").value = "";
+    document.getElementById("itemsContainer").innerHTML = "";
+
+    itemCount = 0;
+    editingId = null;
+
+    addItem();
+}
+// RV HISTORY
+function renderHistory() {
+
+    const list = document.getElementById("historyList");
+    list.innerHTML = "";
+
+    if (vouchers.length === 0) {
+        list.textContent = "No saved RV records.";
+        return;
+    }
+
+    vouchers.sort((a, b) =>
+        String(b.rvNumber).localeCompare(String(a.rvNumber))
+    );
+
+    vouchers.forEach(voucher => {
+
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        const details = document.createElement("div");
+        details.textContent = voucher.rvNumber + " | " + voucher.date;
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const edit = document.createElement("button");
+        edit.className = "edit-button";
+        edit.textContent = "Edit";
+        edit.onclick = () => editVoucher(voucher.id);
+
+        const remove = document.createElement("button");
+        remove.className = "delete-button";
+        remove.textContent = "Delete";
+        remove.onclick = () => deleteVoucher(voucher.id);
+
+        actions.appendChild(edit);
+        actions.appendChild(remove);
+
+        div.appendChild(details);
+        div.appendChild(actions);
+
+        list.appendChild(div);
+    });
+}
+// EDIT RV
+window.editVoucher = function(id) {
+
+    const voucher = vouchers.find(v => v.id === id);
+    if (!voucher) return;
+
+    editingId = id;
+
+    document.getElementById("rvNumber").value = voucher.rvNumber;
+    document.getElementById("receivedFrom").value = voucher.receivedFrom;
+    document.getElementById("rvDate").value = voucher.date;
+    document.getElementById("billNo").value = voucher.billNo;
+
+    document.getElementById("itemsContainer").innerHTML = "";
+    itemCount = 0;
+
+    (voucher.items || []).forEach(item => addItem(item));
+
+    if (!voucher.items || voucher.items.length === 0) addItem();
+
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("formArea").style.display = "block";
+    document.getElementById("home").style.display = "none";
+
+    window.scrollTo(0, 0);
+};
+// DELETE RV
+window.deleteVoucher = async function(id) {
+
+    if (!confirm("Are you sure you want to delete this RV?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "rv_vouchers", id));
+
+        await loadVouchers();
+
+        alert("RV Deleted Successfully");
+
+    } catch (error) {
+        alert("Delete failed: " + error.message);
+    }
+};
+// RV PREVIEW
+window.showPreview = function() {
+
+    const data = getFormData();
+
+    if (!data.rvNumber) {
+        alert("Please enter RV Number");
+        return;
+    }
+
+    if (!validDate(data.date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    document.getElementById("pRVNumber").textContent = data.rvNumber;
+    document.getElementById("pReceivedFrom").textContent = data.receivedFrom;
+    document.getElementById("pDate").textContent = data.date;
+    document.getElementById("pBillNo").textContent = data.billNo;
+
+    const tbody = document.getElementById("previewItems");
+    tbody.innerHTML = "";
+
+    data.items.forEach((item, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td style="text-align:center">${index + 1}</td>
+            <td>${escapeHTML(item.name)}</td>
+            <td style="text-align:center">${escapeHTML(item.qty)}</td>
+            <td>${escapeHTML(item.ledger)}</td>
+            <td style="text-align:center">${escapeHTML(item.page)}</td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "block";
+
+    window.scrollTo(0, 0);
+};
+// BACK RV FORM
+window.backToForm = function() {
+
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("formArea").style.display = "block";
+
+    window.scrollTo(0, 0);
+};
+// ================= IV FUNCTIONS =================
+// ADD IV ITEM
+window.addIVItem = function(data = {}) {
+
+    ivItemCount++;
+
+    const row = document.createElement("div");
+    row.className = "item-row";
+
+    const fields = [
+        ["Item Name", "ivItemName", data.name || ""],
+        ["Quantity", "ivItemQty", data.qty || ""],
+        ["Ledger Name", "ivItemLedger", data.ledger || ""],
+        ["Page No.", "ivItemPage", data.page || ""]
+    ];
+
+    fields.forEach((field, index) => {
+
+        const div = document.createElement("div");
+
+        const heading = document.createElement("div");
+        heading.className = "item-heading";
+        heading.textContent = field[0];
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = field[1];
+        input.value = field[2];
+
+        div.appendChild(heading);
+        div.appendChild(input);
+
+        if (index === 3) {
+            const remove = document.createElement("button");
+            remove.className = "delete-item";
+            remove.textContent = "X";
+            remove.onclick = () => row.remove();
+            div.appendChild(remove);
+        }
+
+        row.appendChild(div);
+    });
+
+    document.getElementById("ivItemsContainer").appendChild(row);
+};
+// GET IV FORM DATA
+function getIVFormData() {
+
+    const items = [];
+
+    document.querySelectorAll("#ivItemsContainer .item-row").forEach(row => {
+
+        items.push({
+            name: row.querySelector(".ivItemName").value,
+            qty: row.querySelector(".ivItemQty").value,
+            ledger: row.querySelector(".ivItemLedger").value,
+            page: row.querySelector(".ivItemPage").value
+        });
+    });
+
+    return {
+        ivNumber: document.getElementById("ivNumber").value.trim(),
+        date: document.getElementById("ivDate").value.trim(),
+        issuedBy: document.getElementById("issuedBy").value.trim(),
+        issuedTo: document.getElementById("issuedTo").value.trim(),
+        items: items
+    };
+}
+// SAVE IV
+window.saveIVVoucher = async function() {
+
+    const data = getIVFormData();
+
+    if (!data.ivNumber) {
+        alert("Please enter IV Number");
+        return;
+    }
+
+    if (!validDate(data.date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    if (!data.issuedTo) {
+        alert("Please enter Issued To");
+        return;
+    }
+
+    const duplicate = ivVouchers.some(v =>
+        v.ivNumber.toLowerCase() === data.ivNumber.toLowerCase() &&
+        v.id !== ivEditingId
+    );
+
+    if (duplicate) {
+        alert("This IV Number already exists");
+        return;
+    }
+
+    const button = document.getElementById("ivSaveButton");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        if (ivEditingId) {
+
+            await updateDoc(doc(db, "iv_vouchers", ivEditingId), data);
+
+        } else {
+
+            await addDoc(ivCollection, data);
+        }
+
+        alert("IV Saved Successfully");
+
+        ivEditingId = null;
+        resetIVForm();
+
+        await loadIVVouchers();
+
+    } catch (error) {
+
+        alert("IV Save failed: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save";
+    }
+};
+// RESET IV FORM
+function resetIVForm() {
+
+    document.getElementById("ivNumber").value = "IV/Ex/2026/01";
+    document.getElementById("ivDate").value = "";
+    document.getElementById("issuedBy").value = "3 Guj Air Sqn NCC";
+    document.getElementById("issuedTo").value = "";
+    document.getElementById("ivItemsContainer").innerHTML = "";
+
+    ivItemCount = 0;
+    ivEditingId = null;
+
+    addIVItem();
+}
+// IV HISTORY
+function renderIVHistory() {
+
+    const list = document.getElementById("ivHistoryList");
+    list.innerHTML = "";
+
+    if (ivVouchers.length === 0) {
+        list.textContent = "No saved IV records.";
+        return;
+    }
+
+    ivVouchers.sort((a, b) =>
+        String(b.ivNumber).localeCompare(String(a.ivNumber))
+    );
+
+    ivVouchers.forEach(voucher => {
+
+        const div = document.createElement("div");
+        div.className = "history-item";
+
+        const details = document.createElement("div");
+        details.textContent = voucher.ivNumber + " | " + voucher.date;
+
+        const actions = document.createElement("div");
+        actions.className = "history-actions";
+
+        const edit = document.createElement("button");
+        edit.className = "edit-button";
+        edit.textContent = "Edit";
+        edit.onclick = () => editIVVoucher(voucher.id);
+
+        const remove = document.createElement("button");
+        remove.className = "delete-button";
+        remove.textContent = "Delete";
+        remove.onclick = () => deleteIVVoucher(voucher.id);
+
+        actions.appendChild(edit);
+        actions.appendChild(remove);
+
+        div.appendChild(details);
+        div.appendChild(actions);
+
+        list.appendChild(div);
+    });
+}
+// EDIT IV
+window.editIVVoucher = function(id) {
+
+    const voucher = ivVouchers.find(v => v.id === id);
+    if (!voucher) return;
+
+    ivEditingId = id;
+
+    document.getElementById("ivNumber").value = voucher.ivNumber;
+    document.getElementById("ivDate").value = voucher.date;
+    document.getElementById("issuedBy").value = voucher.issuedBy;
+    document.getElementById("issuedTo").value = voucher.issuedTo;
+
+    document.getElementById("ivItemsContainer").innerHTML = "";
+    ivItemCount = 0;
+
+    (voucher.items || []).forEach(item => addIVItem(item));
+
+    if (!voucher.items || voucher.items.length === 0) addIVItem();
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "block";
+
+    window.scrollTo(0, 0);
+};
+// DELETE IV
+window.deleteIVVoucher = async function(id) {
+
+    if (!confirm("Are you sure you want to delete this IV?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "iv_vouchers", id));
+
+        await loadIVVouchers();
+
+        alert("IV Deleted Successfully");
+
+    } catch (error) {
+        alert("Delete failed: " + error.message);
+    }
+};
+// IV PREVIEW
+window.showIVPreview = function() {
+
+    const data = getIVFormData();
+
+    if (!data.ivNumber) {
+        alert("Please enter IV Number");
+        return;
+    }
+
+    if (!validDate(data.date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    if (!data.issuedTo) {
+        alert("Please enter Issued To");
+        return;
+    }
+
+    document.getElementById("pIVNumber").textContent = data.ivNumber;
+    document.getElementById("pIVDate").textContent = data.date;
+    document.getElementById("pIssuedBy").textContent = data.issuedBy;
+    document.getElementById("pIssuedTo").textContent = data.issuedTo;
+
+    const tbody = document.getElementById("ivPreviewItems");
+    tbody.innerHTML = "";
+
+    data.items.forEach((item, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td style="text-align:center">${index + 1}</td>
+            <td>${escapeHTML(item.name)}</td>
+            <td style="text-align:center">${escapeHTML(item.qty)}</td>
+            <td>${escapeHTML(item.ledger)}</td>
+            <td style="text-align:center">${escapeHTML(item.page)}</td>
+        `;
+
+        tbody.appendChild(tr);
+    });
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "block";
+
+    window.scrollTo(0, 0);
+};
+// BACK TO IV FORM
+window.backToIVForm = function() {
+
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "block";
+
+    window.scrollTo(0, 0);
+};
+// PRINT SELECTED VOUCHER
+window.printVoucher = function(id) {
+
+    const area = document.getElementById(id);
+
+    area.classList.add("printing");
+
+    window.print();
+
+    area.classList.remove("printing");
+};
+// ================= SSCD FUNCTIONS =================
+// OPEN SSCD
+window.openSSCD = function() {
+
+    document.getElementById("home").style.display = "none";
+   
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "block";
+    document.getElementById("sscdPrintArea").style.display = "none";
+
+    resetSSCDFund();
+    resetSSCDExp();
+
+    renderSSCDRecords();
+
+    window.scrollTo(0, 0);
+};
+// LOAD RECORDS
+async function loadSSCDRecords() {
+
+    try {
+
+        const fundSnapshot = await getDocs(sscdFundCollection);
+        const expSnapshot = await getDocs(sscdExpCollection);
+
+        sscdFunds = fundSnapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+        }));
+
+        sscdExpenses = expSnapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+        }));
+
+        renderSSCDRecords();
+
+    } catch(error) {
+
+        alert("Unable to load SSCD records: " + error.message);
+    }
+}
+// CURRENCY FORMAT
+function sscdMoney(amount) {
+
+    return Number(amount || 0).toLocaleString("en-IN", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+    });
+}
+// RENDER RECORDS
+function renderSSCDRecords() {
+
+    const fundBody = document.getElementById("sscdFundHistory");
+    const expBody = document.getElementById("sscdExpHistory");
+
+    fundBody.innerHTML = "";
+    expBody.innerHTML = "";
+
+    sscdFunds.forEach((fund, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${escapeHTML(fund.date)}</td>
+            <td>${sscdMoney(fund.amount)}</td>
+            <td>
+                <button class="sscd-edit"
+                    onclick="editSSCDFund('${fund.id}')">Edit</button>
+                <button class="sscd-delete"
+                    onclick="deleteSSCDFund('${fund.id}')">Delete</button>
+            </td>
+        `;
+
+        fundBody.appendChild(tr);
+    });
+
+    sscdExpenses.forEach((expense, index) => {
+
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td>${escapeHTML(expense.date)}</td>
+            <td>${escapeHTML(expense.activity)}</td>
+            <td>${escapeHTML(expense.remarks)}</td>
+            <td>${sscdMoney(expense.amount)}</td>
+            <td>
+                <button class="sscd-edit"
+                    onclick="editSSCDExp('${expense.id}')">Edit</button>
+                <button class="sscd-delete"
+                    onclick="deleteSSCDExp('${expense.id}')">Delete</button>
+            </td>
+        `;
+
+        expBody.appendChild(tr);
+    });
+
+    if (!sscdFunds.length) {
+        fundBody.innerHTML =
+            '<tr><td colspan="4">No fund records found</td></tr>';
+    }
+
+    if (!sscdExpenses.length) {
+        expBody.innerHTML =
+            '<tr><td colspan="6">No expenditure records found</td></tr>';
+    }
+
+    updateSSCDBalance();
+}
+// UPDATE BALANCE
+function updateSSCDBalance() {
+
+    const totalFund = sscdFunds.reduce(
+        (sum, item) => sum + Number(item.amount || 0), 0
+    );
+
+    const totalExp = sscdExpenses.reduce(
+        (sum, item) => sum + Number(item.amount || 0), 0
+    );
+
+    const balance = totalFund - totalExp;
+
+    document.getElementById("sscdTotalFund").textContent =
+        "₹" + sscdMoney(totalFund);
+
+    document.getElementById("sscdTotalExp").textContent =
+        "₹" + sscdMoney(totalExp);
+
+    document.getElementById("sscdBalance").textContent =
+        "₹" + sscdMoney(balance);
+
+    document.getElementById("sscdBalance").style.color =
+        balance < 0 ? "#dc3545" : "#198754";
+}
+// RESET FUND FORM
+window.resetSSCDFund = function() {
+
+    document.getElementById("sscdFundDate").value = "";
+    document.getElementById("sscdFundAmount").value = "";
+
+    sscdFundEditingId = null;
+
+    const button = document.getElementById("sscdFundSave");
+    button.textContent = "Save Fund";
+};
+// SAVE FUND
+window.saveSSCDFund = async function() {
+
+    const date = document.getElementById("sscdFundDate").value.trim();
+    const amount = Number(
+        document.getElementById("sscdFundAmount").value
+    );
+
+    if (!validDate(date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid fund amount");
+        return;
+    }
+
+    const data = { date, amount };
+
+    const button = document.getElementById("sscdFundSave");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        if (sscdFundEditingId) {
+
+            await updateDoc(
+                doc(db, "sscd_funds", sscdFundEditingId), data
+            );
+
+        } else {
+
+            await addDoc(sscdFundCollection, data);
+        }
+
+        await loadSSCDRecords();
+        resetSSCDFund();
+
+        alert("Fund record saved successfully");
+
+    } catch(error) {
+
+        alert("Fund save failed: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Fund";
+    }
+};
+// EDIT FUND
+window.editSSCDFund = function(id) {
+
+    const fund = sscdFunds.find(item => item.id === id);
+    if (!fund) return;
+
+    sscdFundEditingId = id;
+
+    document.getElementById("sscdFundDate").value = fund.date;
+    document.getElementById("sscdFundAmount").value = fund.amount;
+
+    document.getElementById("sscdFundSave").textContent =
+        "Update Fund";
+
+    window.scrollTo(0, 0);
+};
+// DELETE FUND
+window.deleteSSCDFund = async function(id) {
+
+    if (!confirm("Delete this fund receipt?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "sscd_funds", id));
+
+        await loadSSCDRecords();
+
+        alert("Fund record deleted");
+
+    } catch(error) {
+
+        alert("Delete failed: " + error.message);
+    }
+};
+// RESET EXPENDITURE FORM
+window.resetSSCDExp = function() {
+
+    document.getElementById("sscdExpDate").value = "";
+    document.getElementById("sscdActivity").value = "";
+    document.getElementById("sscdRemarks").value = "";
+    document.getElementById("sscdExpAmount").value = "";
+
+    sscdExpEditingId = null;
+
+    document.getElementById("sscdExpSave").textContent =
+        "Save Expenditure";
+};
+// SAVE EXPENDITURE
+window.saveSSCDExp = async function() {
+
+    const date = document.getElementById("sscdExpDate").value.trim();
+    const activity = document.getElementById("sscdActivity").value.trim();
+    const remarks = document.getElementById("sscdRemarks").value.trim();
+    const amount = Number(
+        document.getElementById("sscdExpAmount").value
+    );
+
+    if (!validDate(date)) {
+        alert("Enter a valid date in DD/MM/YYYY format");
+        return;
+    }
+
+    if (!activity) {
+        alert("Enter the activity name");
+        return;
+    }
+
+    if (!remarks) {
+        alert("Enter expenditure remarks");
+        return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert("Enter a valid expenditure amount");
+        return;
+    }
+
+    const data = { date, activity, remarks, amount };
+
+    const button = document.getElementById("sscdExpSave");
+    button.disabled = true;
+    button.textContent = "Saving...";
+
+    try {
+
+        if (sscdExpEditingId) {
+
+            await updateDoc(
+                doc(db, "sscd_expenditures", sscdExpEditingId), data
+            );
+
+        } else {
+
+            await addDoc(sscdExpCollection, data);
+        }
+
+        await loadSSCDRecords();
+        resetSSCDExp();
+
+        alert("Expenditure saved successfully");
+
+    } catch(error) {
+
+        alert("Expenditure save failed: " + error.message);
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = "Save Expenditure";
+    }
+};
+// EDIT EXPENDITURE
+window.editSSCDExp = function(id) {
+
+    const expense = sscdExpenses.find(item => item.id === id);
+    if (!expense) return;
+
+    sscdExpEditingId = id;
+
+    document.getElementById("sscdExpDate").value = expense.date;
+    document.getElementById("sscdActivity").value = expense.activity;
+    document.getElementById("sscdRemarks").value = expense.remarks;
+    document.getElementById("sscdExpAmount").value = expense.amount;
+
+    document.getElementById("sscdExpSave").textContent =
+        "Update Expenditure";
+
+    window.scrollTo(0, 0);
+};
+// DELETE EXPENDITURE
+window.deleteSSCDExp = async function(id) {
+
+    if (!confirm("Delete this expenditure record?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "sscd_expenditures", id));
+
+        await loadSSCDRecords();
+
+        alert("Expenditure deleted");
+
+    } catch(error) {
+
+        alert("Delete failed: " + error.message);
+    }
+};
+// PRINT FULL SSCD STATEMENT
+window.printSSCDStatement = function() {
+
+    const printArea = document.getElementById("sscdPrintArea");
+
+    if (!printArea) {
+        alert("Print area not found!");
+        return;
+    }
+
+    const fundBody = document.getElementById("sscdPrintFunds");
+    const expBody = document.getElementById("sscdPrintExp");
+
+    fundBody.innerHTML = "";
+    expBody.innerHTML = "";
+
+    let totalFund = 0;
+    let totalExp = 0;
+
+    sscdFunds.forEach((fund, index) => {
+        totalFund += Number(fund.amount || 0);
+
+        fundBody.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(fund.date)}</td>
+                <td>${sscdMoney(fund.amount)}</td>
+            </tr>
+        `;
+    });
+
+    sscdExpenses.forEach((expense, index) => {
+        totalExp += Number(expense.amount || 0);
+
+        expBody.innerHTML += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(expense.date)}</td>
+                <td>${escapeHTML(expense.activity)}</td>
+                <td>${escapeHTML(expense.remarks)}</td>
+                <td>${sscdMoney(expense.amount)}</td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("sscdPrintTotalFund").textContent =
+        "₹" + sscdMoney(totalFund);
+
+    document.getElementById("sscdPrintTotalExp").textContent =
+        "₹" + sscdMoney(totalExp);
+
+    document.getElementById("sscdPrintBalance").textContent =
+        "₹" + sscdMoney(totalFund - totalExp);
+
+    printArea.classList.add("printing");
+
+    window.addEventListener("afterprint", function cleanup() {
+        printArea.classList.remove("printing");
+    }, { once: true });
+
+    setTimeout(function() {
+        window.print();
+    }, 500);
+};
+
+// ESCAPE HTML
+function escapeHTML(value) {
+	return String(value).replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;")
+		.replace(/"/g, "&quot;")
+		.replace(/'/g, "&#39;");
+}
