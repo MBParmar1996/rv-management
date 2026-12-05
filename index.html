@@ -408,7 +408,7 @@ button { cursor: pointer; }
 
 </style>
 
-
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 </head>
 
 <body>
@@ -802,6 +802,7 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
       <hr><div><strong>TA Total</strong><strong id="tadaTotal">₹300.00</strong></div>
     </div>
     <button class="action-button" id="saveTADAButton" onclick="saveTADAEntry()">Save TA</button>
+    <button type="button" onclick="downloadTADAExcel()"> Download Excel</button>
     <button class="action-button secondary-button" onclick="resetTADAEntry()">Clear Entry</button>
     <p id="tadaStatus" style="text-align:center;color:#555"></p>
   </div>
@@ -2111,6 +2112,28 @@ const cityX = ["Ahmedabad","Gandhinagar"];
 const cityY = ["Rajkot","Bhavnagar","Jamnagar","Surat","Vadodara","Baroda"];
 const tadaTimes = [];
 for(let h=0;h<24;h++){ for(const m of [0,30]) tadaTimes.push(String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")); }
+let tadaWorkbook = null;
+async function loadTADAExcel() {
+    if (tadaWorkbook) return;
+
+    try {
+        const response = await fetch("./tada.xls");
+
+        if (!response.ok) {
+            throw new Error("Excel file not found");
+        }
+
+        const buffer = await response.arrayBuffer();
+
+        tadaWorkbook = XLSX.read(buffer, {
+            type: "array",
+            cellDates: true
+        });
+
+    } catch (error) {
+        alert("Excel loading failed: " + error.message);
+    }
+}
 function tadaPlaceName(id){ const sel=document.getElementById(id); const other=document.getElementById(id.replace("Place","Other")); return sel.value==="__OTHER__" ? other.value.trim() : sel.value; }
 function tadaRateFor(place){ const p=String(place||"").trim().toLowerCase(); if(cityX.some(x=>x.toLowerCase()===p)) return 700; if(cityY.some(x=>x.toLowerCase()===p)) return 500; return 300; }
 function tadaMoney(n){return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -2126,6 +2149,18 @@ function setupTADAControls(){
 window.openTADA=function(){
   ["home","formArea","ivFormArea","previewArea","ivPreviewArea","sscdArea","sscdPrintArea"].forEach(id=>document.getElementById(id).style.display="none");
   document.getElementById("tadaArea").style.display="block";
+  loadTADAExcel();
+  document.getElementById("onStartDate").addEventListener("change", function() {
+    if (!tadaWorkbook) return;
+
+    const sheet = tadaWorkbook.Sheets["Inner"];
+    if (!sheet) {
+        alert("Inner sheet not found in Excel file");
+        return;
+    }
+
+    sheet["G12"] = { t: "s", v: this.value };
+});
   setupTADAControls(); renderTADACurrent(); renderTADAHistory(); calculateTADA(); window.scrollTo(0,0);
 };
 window.calculateTADA=function(){
@@ -2197,6 +2232,31 @@ window.previewTADAClaim=function(){
  document.getElementById("tadaArea").style.display="none";document.getElementById("tadaPrintArea").style.display="block";document.body.classList.add("tada-printing");
  setTimeout(()=>window.print(),300);
  window.addEventListener("afterprint",()=>{document.body.classList.remove("tada-printing");document.getElementById("tadaPrintArea").style.display="none";document.getElementById("tadaArea").style.display="block";},{once:true});
+};
+window.downloadTADAExcel = function() {
+
+    if (!tadaWorkbook) {
+        alert("Excel file is not loaded. Please reopen TA/DA.");
+        return;
+    }
+
+    const output = XLSX.write(tadaWorkbook, {
+        bookType: "xlsx",
+        type: "array"
+    });
+
+    const blob = new Blob([output], {
+        type: "application/vnd.ms-excel"
+    });
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "TADA_Updated.xlsx";
+    link.click();
+
+    URL.revokeObjectURL(url);
 };
 // ESCAPE HTML
 function escapeHTML(value) {
