@@ -379,36 +379,11 @@ button { cursor: pointer; }
         break-inside: avoid;
     }
 }
-/* TA / DA MODULE */
-#tadaArea, #tadaPrintArea { display:none; }
-.tada-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-.tada-grid.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
-.tada-field { min-width:0; }
-.tada-field input,.tada-field select { width:100%; min-width:0; padding:10px; border:1px solid #bbb; border-radius:5px; font-size:15px; background:#fff; }
-.tada-section-title { margin:18px 0 8px; padding-bottom:6px; border-bottom:1px solid #ddd; font-weight:bold; }
-.tada-summary { background:#eef4f9; border-radius:8px; padding:12px; margin-top:12px; }
-.tada-summary div { display:flex; justify-content:space-between; gap:10px; padding:5px 0; }
-.tada-record { border-bottom:1px solid #ddd; padding:10px 0; }
-.tada-record button { margin:5px 5px 0 0; padding:7px 10px; border:0; border-radius:4px; color:white; background:#174a7e; }
-.tada-other { display:none; }
-.tada-print-table { width:100%; border-collapse:collapse; margin:8px 0; }
-.tada-print-table th,.tada-print-table td { border:1px solid #222; padding:5px 4px; font-size:10px; text-align:center; }
-.tada-print-heading { font-weight:bold; text-align:left; margin:8px 0 4px; }
-@media(max-width:600px){ .tada-grid,.tada-grid.two { grid-template-columns:1fr 1fr; gap:8px; } .tada-grid .wide { grid-column:1/-1; } }
-@page tadaPage { size:A4 landscape; margin:7mm; }
-@media print {
- body.tada-printing { page:tadaPage; width:297mm; margin:0; padding:0; background:white; }
- body.tada-printing > .container { display:block !important; max-width:none !important; width:100% !important; margin:0 !important; }
- body.tada-printing .container > *:not(#tadaPrintArea) { display:none !important; }
- body.tada-printing #tadaPrintArea { display:block !important; position:absolute; left:0; top:0; width:283mm; padding:0; color:#000; background:#fff; }
- body.tada-printing #tadaPrintArea .tada-print-table th, body.tada-printing #tadaPrintArea .tada-print-table td { font-size:9px; padding:3px; }
- body.tada-printing #tadaPrintArea .tada-print-title { text-align:center; font-size:16px; font-weight:bold; margin-bottom:8px; }
- body.tada-printing #tadaPrintArea .tada-print-section { margin:5px 0; }
-}
+
 
 </style>
 
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
 </head>
 
 <body>
@@ -445,7 +420,7 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
         onclick="openSSCD()">
     SSCD
 </button>
-    <button class="iv-button" style="background:#d97706"onclick="openTADA()">TA / DA</button>
+   
 </div>
     <!-- =RV MODULE = -->
     <div id="formArea">
@@ -764,63 +739,7 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
 
 </div>
     <!-- TA / DA MODULE -->
-    <div id="tadaArea">
-  <div class="card">
-    <h2>TA / DA CLAIM</h2>
-    <button class="action-button secondary-button" onclick="goHome()">Back to Home</button>
-    <div class="tada-section-title">TA Entry <span id="tadaEntryNumber">1</span> – Onward Journey</div>
-    <div class="tada-grid">
-      <div class="tada-field"><label>Start Date</label><input id="onStartDate" type="date"></div>
-      <div class="tada-field"><label>Start Place</label><select id="onStartPlace"></select><input class="tada-other" id="onStartOther" placeholder="Enter place"></div>
-      <div class="tada-field"><label>Start Time</label><select id="onStartTime"></select></div>
-      <div class="tada-field"><label>End Date</label><input id="onEndDate" type="date"></div>
-      <div class="tada-field"><label>End Place</label><select id="onEndPlace"></select><input class="tada-other" id="onEndOther" placeholder="Enter place"></div>
-      <div class="tada-field"><label>End Time</label><select id="onEndTime"></select></div>
-      <div class="tada-field"><label>Onward Bus Fare (₹)</label><input id="onFare" type="number" min="0" step="0.01" placeholder="Enter fare"></div>
-    </div>
-    <div class="tada-section-title">Return Journey</div>
-    <div class="tada-grid">
-      <div class="tada-field"><label>Start Date</label><input id="retStartDate" type="date"></div>
-      <div class="tada-field"><label>Start Place</label><select id="retStartPlace"></select><input class="tada-other" id="retStartOther" placeholder="Enter place"></div>
-      <div class="tada-field"><label>Start Time</label><select id="retStartTime"></select></div>
-      <div class="tada-field"><label>End Date</label><input id="retEndDate" type="date"></div>
-      <div class="tada-field"><label>End Place</label><select id="retEndPlace"></select><input class="tada-other" id="retEndOther" placeholder="Enter place"></div>
-      <div class="tada-field"><label>End Time</label><select id="retEndTime"></select></div>
-      <div class="tada-field"><label>Return Bus Fare (₹)</label><input id="retFare" type="number" min="0" step="0.01" placeholder="Enter fare"></div>
-    </div>
-    <div class="tada-section-title">Allowances</div>
-    <div class="tada-grid two">
-      <div class="tada-field"><label>Number of Duty Days</label><input id="tadaDays" type="number" min="1" step="1" value="1" oninput="calculateTADA()"></div>
-      <div class="tada-field"><label>DA Rate (based on onward end place)</label><input id="tadaRate" readonly value="₹300 / day"></div>
-      <div class="tada-field"><label>Total KM</label><input id="tadaKM" type="number" min="0" step="0.1" placeholder="Enter KM" oninput="calculateTADA()"></div>
-      <div class="tada-field"><label>RMA Rate</label><input readonly value="₹4 / KM"></div>
-    </div>
-    <div class="tada-summary">
-      <div><span>Total DA</span><strong id="tadaDAAmount">₹300.00</strong></div>
-      <div><span>Total RMA</span><strong id="tadaRMAAmount">₹0.00</strong></div>
-      <div><span>Bus Fare</span><strong id="tadaFareAmount">₹0.00</strong></div>
-      <hr><div><strong>TA Total</strong><strong id="tadaTotal">₹300.00</strong></div>
-    </div>
-    <button class="action-button" id="saveTADAButton" onclick="saveTADAEntry()">Save TA</button>
-    <button type="button" onclick="downloadTADAExcel()"> Download Excel</button>
-    <button class="action-button secondary-button" onclick="resetTADAEntry()">Clear Entry</button>
-    <p id="tadaStatus" style="text-align:center;color:#555"></p>
-  </div>
-  <div class="card">
-    <h2>Saved TA Entries in Current Claim</h2>
-    <div id="tadaCurrentList"></div>
-    <button class="action-button" onclick="previewTADAClaim()">Preview All TA</button>
-    <button class="action-button secondary-button" onclick="startNewTADAClaim()">Start New Claim</button>
-  </div>
-  <div class="card">
-    <h2>Saved TA/DA Claims</h2>
-    <div id="tadaClaimHistory"></div>
-  </div>
-</div>
-    <div id="tadaPrintArea">
-  <div class="tada-print-title">TRAVELLING ALLOWANCE / DAILY ALLOWANCE STATEMENT</div>
-  <div id="tadaPrintContent"></div>
-</div>
+   
     <!-- SSCD PRINT STATEMENT -->
     <div id="sscdPrintArea">
     <div class="paper">
@@ -918,7 +837,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const voucherCollection = collection(db, "rv_vouchers");
 const ivCollection = collection(db, "iv_vouchers");
-const tadaCollection = collection(db, "tada_claims");
+
 // SSCD COLLECTIONS
 const sscdFundCollection = collection(db, "sscd_funds");
 const sscdExpCollection = collection(db, "sscd_expenditures");
@@ -933,9 +852,7 @@ let ivItemCount = 0;
 let editingId = null;
 let ivEditingId = null;
 let currentUser = null;
-let tadaClaims = [];
-let currentTADAClaimId = null;
-let currentTADAEntries = [];
+
 // LOGIN
 window.loginUser = async function() {
 
@@ -973,7 +890,7 @@ onAuthStateChanged(auth, async user => {
         await loadVouchers();
         await loadIVVouchers();
         await loadSSCDRecords();
-        await loadTADAClaims();
+        
 
         document.getElementById("loginButton").disabled = false;
 
@@ -986,8 +903,8 @@ sscdExpenses = [];
 
 document.getElementById("sscdArea").style.display = "none";
 document.getElementById("sscdPrintArea").style.display = "none";
-document.getElementById("tadaArea").style.display = "none";
-document.getElementById("tadaPrintArea").style.display = "none";
+
+
 
         document.getElementById("loginArea").style.display = "block";
         document.getElementById("home").style.display = "none";
@@ -1043,8 +960,8 @@ window.logoutUser = async function() {
 window.openRV = function() {
 
     document.getElementById("home").style.display = "none";
-    document.getElementById("tadaArea").style.display = "none";
-    document.getElementById("tadaPrintArea").style.display = "none";
+    
+
     document.getElementById("formArea").style.display = "block";
     document.getElementById("ivFormArea").style.display = "none";
     document.getElementById("previewArea").style.display = "none";
@@ -1059,8 +976,6 @@ window.openRV = function() {
 window.openIV = function() {
 
     document.getElementById("home").style.display = "none";
-    document.getElementById("tadaArea").style.display = "none";
-    document.getElementById("tadaPrintArea").style.display = "none";
     document.getElementById("formArea").style.display = "none";
     document.getElementById("ivFormArea").style.display = "block";
     document.getElementById("previewArea").style.display = "none";
@@ -1077,8 +992,6 @@ window.openIV = function() {
 window.goHome = function() {
 
     document.getElementById("home").style.display = "flex";
-    document.getElementById("tadaArea").style.display = "none";
-    document.getElementById("tadaPrintArea").style.display = "none";
     document.getElementById("formArea").style.display = "none";
     document.getElementById("ivFormArea").style.display = "none";
     document.getElementById("previewArea").style.display = "none";
@@ -1695,8 +1608,7 @@ window.printVoucher = function(id) {
 window.openSSCD = function() {
 
     document.getElementById("home").style.display = "none";
-    document.getElementById("tadaArea").style.display = "none";
-    document.getElementById("tadaPrintArea").style.display = "none";
+   
     document.getElementById("formArea").style.display = "none";
     document.getElementById("ivFormArea").style.display = "none";
     document.getElementById("previewArea").style.display = "none";
@@ -2104,176 +2016,7 @@ window.printSSCDStatement = function() {
         window.print();
     }, 500);
 };
-// ================= TA / DA MODULE =================
-const gujaratPlaces = [
-"Ahmedabad","Amreli","Anand","Aravalli","Banaskantha","Bharuch","Bhavnagar","Botad","Chhota Udepur","Dahod","Dang","Devbhoomi Dwarka","Gandhinagar","Gir Somnath","Jamnagar","Junagadh","Kheda","Kutch","Mahisagar","Mehsana","Morbi","Narmada","Navsari","Panchmahal","Patan","Porbandar","Rajkot","Sabarkantha","Surat","Surendranagar","Tapi","Vadodara","Valsad"
-];
-const cityX = ["Ahmedabad","Gandhinagar"];
-const cityY = ["Rajkot","Bhavnagar","Jamnagar","Surat","Vadodara","Baroda"];
-const tadaTimes = [];
-for(let h=0;h<24;h++){ for(const m of [0,30]) tadaTimes.push(String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")); }
-let tadaWorkbook = null;
-async function loadTADAExcel() {
-    if (tadaWorkbook) return;
 
-    try {
-        const response = await fetch("./tada.xls");
-
-        if (!response.ok) {
-            throw new Error("Excel file not found");
-        }
-
-        const buffer = await response.arrayBuffer();
-
-        tadaWorkbook = XLSX.read(buffer, {
-            type: "array",
-            cellDates: true
-        });
-
-    } catch (error) {
-        alert("Excel loading failed: " + error.message);
-    }
-}
-function tadaPlaceName(id){ const sel=document.getElementById(id); const other=document.getElementById(id.replace("Place","Other")); return sel.value==="__OTHER__" ? other.value.trim() : sel.value; }
-function tadaRateFor(place){ const p=String(place||"").trim().toLowerCase(); if(cityX.some(x=>x.toLowerCase()===p)) return 700; if(cityY.some(x=>x.toLowerCase()===p)) return 500; return 300; }
-function tadaMoney(n){return "₹"+Number(n||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});}
-function setupTADAControls(){
-  ["onStartPlace","onEndPlace","retStartPlace","retEndPlace"].forEach(id=>{
-    const sel=document.getElementById(id); sel.innerHTML='<option value="">Select place</option>'+gujaratPlaces.map(p=>`<option value="${escapeHTML(p)}">${escapeHTML(p)}</option>`).join('')+'<option value="__OTHER__">Other – enter manually</option>';
-    sel.onchange=()=>{const other=document.getElementById(id.replace("Place","Other")); other.style.display=sel.value==="__OTHER__"?"block":"none";};
-  });
-  ["onStartTime","onEndTime","retStartTime","retEndTime"].forEach(id=>{document.getElementById(id).innerHTML='<option value="">Select time</option>'+tadaTimes.map(t=>`<option value="${t}">${t}</option>`).join('');});
-  document.getElementById("onEndPlace").addEventListener("change",calculateTADA);
-  ["onEndOther","onFare","retFare"].forEach(id=>document.getElementById(id).addEventListener("input",calculateTADA));
-}
-window.openTADA=async function(){
-  ["home","formArea","ivFormArea","previewArea","ivPreviewArea","sscdArea","sscdPrintArea"].forEach(id=>document.getElementById(id).style.display="none");
-  document.getElementById("tadaArea").style.display="block";
-  await loadTADAExcel();
- 
- 
-  document.getElementById("onStartDate").addEventListener("change", function() {
-    
-    if (!tadaWorkbook) return;
-    
-    const sheetName = tadaWorkbook.SheetNames.find(
-        name => name.trim().toLowerCase() === "inner"
-    );
-    
-    const sheet = sheetName ? tadaWorkbook.Sheets[sheetName] : null;
-    
-    if (!sheet) {
-        alert("Inner sheet not found.");
-        return;
-    }
-    
-    sheet["G12"] = {
-        t: "s",
-        v: this.value
-    };
-    
-    alert("Start date entered in Excel G12");
-});
-
-
-
-  setupTADAControls(); renderTADACurrent(); renderTADAHistory(); calculateTADA(); window.scrollTo(0,0);
-};
-window.calculateTADA=function(){
-  const rate=tadaRateFor(tadaPlaceName("onEndPlace"));
-  const days=Math.max(0,Number(document.getElementById("tadaDays").value||0));
-  const km=Math.max(0,Number(document.getElementById("tadaKM").value||0));
-  const fare=Math.max(0,Number(document.getElementById("onFare").value||0))+Math.max(0,Number(document.getElementById("retFare").value||0));
-  const da=rate*days, rma=km*4;
-  document.getElementById("tadaRate").value="₹"+rate+" / day";
-  document.getElementById("tadaDAAmount").textContent=tadaMoney(da);
-  document.getElementById("tadaRMAAmount").textContent=tadaMoney(rma);
-  document.getElementById("tadaFareAmount").textContent=tadaMoney(fare);
-  document.getElementById("tadaTotal").textContent=tadaMoney(da+rma+fare);
-};
-function getTADAForm(){
- const get=id=>document.getElementById(id).value.trim();
- const place=id=>tadaPlaceName(id);
- const startPlace=place("onStartPlace"), endPlace=place("onEndPlace");
- const retStart=place("retStartPlace"), retEnd=place("retEndPlace");
- const days=Number(get("tadaDays")||0), km=Number(get("tadaKM")||0);
- const rate=tadaRateFor(endPlace), onwardFare=Number(get("onFare")||0), returnFare=Number(get("retFare")||0);
- return {onward:{startDate:get("onStartDate"),startPlace,startTime:get("onStartTime"),endDate:get("onEndDate"),endPlace,endTime:get("onEndTime"),fare:onwardFare},return:{startDate:get("retStartDate"),startPlace:retStart,startTime:get("retStartTime"),endDate:get("retEndDate"),endPlace:retEnd,endTime:get("retEndTime"),fare:returnFare},days,daRate:rate,da:days*rate,km,rma:km*4,total:days*rate+km*4+onwardFare+returnFare};
-}
-function validTADADate(v){if(!v)return false;const d=new Date(v+"T00:00:00");return !isNaN(d.getTime())&&d.toISOString().slice(0,10)===v;}
-function validateTADAEntry(d){
- for(const [label,j] of [["Onward",d.onward],["Return",d.return]]){
-  if(!validTADADate(j.startDate)||!validTADADate(j.endDate)||!j.startPlace||!j.endPlace||!j.startTime||!j.endTime){alert("Please complete all date, place and time fields for the "+label+" journey.");return false;}
-  if(j.fare<0){alert("Bus fare cannot be negative.");return false;}
- }
- if(!Number.isInteger(d.days)||d.days<1){alert("Enter at least 1 duty day.");return false;}
- if(d.km<0||!Number.isFinite(d.km)){alert("Enter valid KM.");return false;}
- return true;
-}
-window.saveTADAEntry=async function(){
- const data=getTADAForm(); if(!validateTADAEntry(data))return;
- const btn=document.getElementById("saveTADAButton");btn.disabled=true;btn.textContent="Saving...";
- try{
-  if(currentTADAClaimId){
-   const claim=tadaClaims.find(x=>x.id===currentTADAClaimId);
-   const entries=[...(claim?.entries||currentTADAEntries),data];
-   await updateDoc(doc(db,"tada_claims",currentTADAClaimId),{entries,updatedAt:new Date().toISOString()});
-   currentTADAEntries=entries;
-  }else{
-   const ref=await addDoc(tadaCollection,{entries:[data],createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),userEmail:currentUser?.email||""});
-   currentTADAClaimId=ref.id;currentTADAEntries=[data];
-  }
-  await loadTADAClaims();renderTADACurrent();resetTADAEntry();document.getElementById("tadaStatus").textContent="TA saved successfully. You can enter the next TA.";
- }catch(e){alert("Unable to save TA: "+e.message);}finally{btn.disabled=false;btn.textContent="Save TA";}
-};
-window.resetTADAEntry=function(){
- ["onStartDate","onEndDate","onFare","retStartDate","retEndDate","retFare","tadaKM"].forEach(id=>document.getElementById(id).value="");
- ["onStartPlace","onEndPlace","retStartPlace","retEndPlace","onStartTime","onEndTime","retStartTime","retEndTime"].forEach(id=>document.getElementById(id).value="");
- ["onStartOther","onEndOther","retStartOther","retEndOther"].forEach(id=>{document.getElementById(id).value="";document.getElementById(id).style.display="none";});
- document.getElementById("tadaDays").value="1";calculateTADA();
-};
-window.startNewTADAClaim=function(){currentTADAClaimId=null;currentTADAEntries=[];renderTADACurrent();resetTADAEntry();document.getElementById("tadaStatus").textContent="New claim started. Save the first TA to create this claim.";};
-async function loadTADAClaims(){try{const snap=await getDocs(tadaCollection);tadaClaims=snap.docs.map(d=>({...d.data(),id:d.id}));renderTADAHistory();}catch(e){console.error(e);}}
-function renderTADACurrent(){const box=document.getElementById("tadaCurrentList");if(!box)return;const entries=currentTADAEntries.length?currentTADAEntries:(tadaClaims.find(c=>c.id===currentTADAClaimId)?.entries||[]);if(!entries.length){box.innerHTML="No TA saved in current claim.";return;}box.innerHTML=entries.map((e,i)=>`<div class="tada-record"><strong>TA No. ${i+1}</strong> – ${escapeHTML(e.onward.startPlace)} to ${escapeHTML(e.onward.endPlace)} | ${escapeHTML(e.return.startPlace)} to ${escapeHTML(e.return.endPlace)}<br>Days: ${e.days} | DA: ${tadaMoney(e.da)} | RMA: ${tadaMoney(e.rma)} | Total: <b>${tadaMoney(e.total)}</b></div>`).join("");}
-function renderTADAHistory(){const box=document.getElementById("tadaClaimHistory");if(!box)return;if(!tadaClaims.length){box.textContent="No saved claims.";return;}box.innerHTML=tadaClaims.map((c,i)=>`<div class="tada-record"><strong>Claim ${i+1}</strong> – ${c.entries?.length||0} TA entries <div><button onclick="openTADAClaim('${c.id}')">Open / Print</button></div></div>`).join("");}
-window.openTADAClaim=function(id){const c=tadaClaims.find(x=>x.id===id);if(!c)return;currentTADAClaimId=id;currentTADAEntries=c.entries||[];renderTADACurrent();previewTADAClaim();};
-function formatTADADate(v){if(!v)return "";const [y,m,d]=v.split("-");return `${d}/${m}/${y}`;}
-window.previewTADAClaim=function(){
- const entries=currentTADAEntries.length?currentTADAEntries:(tadaClaims.find(c=>c.id===currentTADAClaimId)?.entries||[]);if(!entries.length){alert("Save at least one TA first.");return;}
- let grand=0;
- const rows=entries.map((e,i)=>{grand+=Number(e.total||0);const journey=(j,label)=>`<div class="tada-print-heading">TA ${i+1} – ${label}</div><table class="tada-print-table"><tr><th>Date From</th><th>From Place</th><th>Time</th><th>Date To</th><th>To Place</th><th>Time</th><th>Bus Fare</th></tr><tr><td>${formatTADADate(j.startDate)}</td><td>${escapeHTML(j.startPlace)}</td><td>${escapeHTML(j.startTime)}</td><td>${formatTADADate(j.endDate)}</td><td>${escapeHTML(j.endPlace)}</td><td>${escapeHTML(j.endTime)}</td><td>${tadaMoney(j.fare)}</td></tr></table>`;
- return journey(e.onward,"Onward Journey")+journey(e.return,"Return Journey")+`<table class="tada-print-table"><tr><th>Duty Days</th><th>DA Rate</th><th>Total DA</th><th>Total KM</th><th>RMA @ ₹4/KM</th><th>TA Total</th></tr><tr><td>${e.days}</td><td>${tadaMoney(e.daRate)}</td><td>${tadaMoney(e.da)}</td><td>${e.km}</td><td>${tadaMoney(e.rma)}</td><td><b>${tadaMoney(e.total)}</b></td></tr></table>`;
- }).join("");
- document.getElementById("tadaPrintContent").innerHTML=rows+`<div style="text-align:right;font-weight:bold;margin-top:8px">GRAND TOTAL: ${tadaMoney(grand)}</div><div style="display:flex;justify-content:space-between;margin-top:25px;font-weight:bold"><span>Signature of Employee</span><span>Signature of Officer</span></div>`;
- document.getElementById("tadaArea").style.display="none";document.getElementById("tadaPrintArea").style.display="block";document.body.classList.add("tada-printing");
- setTimeout(()=>window.print(),300);
- window.addEventListener("afterprint",()=>{document.body.classList.remove("tada-printing");document.getElementById("tadaPrintArea").style.display="none";document.getElementById("tadaArea").style.display="block";},{once:true});
-};
-window.downloadTADAExcel = function() {
-
-    if (!tadaWorkbook) {
-        alert("Excel file is not loaded. Please reopen TA/DA.");
-        return;
-    }
-
-    const output = XLSX.write(tadaWorkbook, {
-        bookType: "xlsx",
-        type: "array"
-    });
-
-    const blob = new Blob([output], {
-        type: "application/vnd.ms-excel"
-    });
-
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "TADA_Updated.xls";
-    link.click();
-
-    URL.revokeObjectURL(url);
-};
 // ESCAPE HTML
 function escapeHTML(value) {
 
