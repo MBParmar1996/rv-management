@@ -913,3 +913,28 @@ button { cursor: pointer; }
         min-width: 110px;
     }
 }
+#sscdArea .card {
+    min-width: 0;
+    max-width: 100%;
+}
+
+#sscdArea .sscd-table-wrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    box-sizing: border-box;
+}
+
+#sscdArea .sscd-table {
+    width: 100%;
+    min-width: 850px;
+    table-layout: auto;
+}
+
+#sscdArea .sscd-table th,
+#sscdArea .sscd-table td {
+    white-space: nowrap;
+}
