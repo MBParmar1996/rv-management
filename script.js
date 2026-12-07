@@ -196,6 +196,19 @@ window.goHome = function() {
     document.getElementById("ivPreviewArea").style.display = "none";
     document.getElementById("sscdArea").style.display = "none";
 document.getElementById("sscdPrintArea").style.display = "none";
+document.getElementById("monthlyTasksPage").style.display = "none";window.openMonthlyTasks = function() {
+    
+    document.getElementById("home").style.display = "none";
+    
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
+    document.getElementById("sscdPrintArea").style.display = "none";
+    
+    document.getElementById("monthlyTasksPage").style.display = "block";
+};
 
     editingId = null;
     ivEditingId = null;
@@ -1223,3 +1236,270 @@ function escapeHTML(value) {
 		.replace(/"/g, "&quot;")
 		.replace(/'/g, "&#39;");
 }
+window.openMonthlyTasks = function() {
+
+    document.getElementById("home").style.display = "none";
+
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
+    document.getElementById("sscdPrintArea").style.display = "none";
+
+    document.getElementById("monthlyTasksPage").style.display = "block";
+    loadMonthlyTasks();
+};
+// MONTHLY TASKS
+
+let monthlyTaskEditingId = null;
+
+const monthlyTasksCollection = collection(db, "monthly_tasks");
+
+window.saveMonthlyTask = async function() {
+
+    const name = document.getElementById("taskName").value.trim();
+    const details = document.getElementById("taskDetails").value.trim();
+    const time = document.getElementById("taskTime").value.trim();
+
+    if (!name || !time) {
+        alert("Please enter Task Name and Time to Complete");
+        return;
+    }
+
+    const taskData = {
+        name: name,
+        details: details,
+        time: time,
+        completed: false,
+        createdAt: new Date().toISOString()
+    };
+
+    try {
+
+        if (monthlyTaskEditingId) {
+
+            const oldTask = await getDocs(monthlyTasksCollection);
+            const taskExists = oldTask.docs.find(d => d.id === monthlyTaskEditingId);
+
+            if (taskExists) {
+                await updateDoc(doc(db, "monthly_tasks", monthlyTaskEditingId), {
+                    name,
+                    details,
+                    time
+                });
+            }
+
+            monthlyTaskEditingId = null;
+
+        } else {
+
+            await addDoc(monthlyTasksCollection, taskData);
+
+        }
+
+        document.getElementById("taskName").value = "";
+        document.getElementById("taskDetails").value = "";
+        document.getElementById("taskTime").value = "";
+
+        await loadMonthlyTasks();
+
+        alert("Task saved successfully");
+
+    } catch(error) {
+        alert("Save failed: " + error.message);
+    }
+};
+
+// LOAD MONTHLY TASK HISTORY
+
+
+window.loadMonthlyTasks = async function() {
+
+    const history = document.getElementById("monthlyTasksHistory");
+
+    history.innerHTML = "Loading...";
+
+    try {
+
+        const snapshot = await getDocs(monthlyTasksCollection);
+
+const tasks = snapshot.docs.sort((a, b) =>
+    (a.data().createdAt || "").localeCompare(
+        b.data().createdAt || ""
+    )
+);
+
+        history.innerHTML = "";
+
+        let completed = 0;
+        let pending = 0;
+        let srNo = 1;
+
+        const table = document.createElement("table");
+        table.className = "monthly-task-table";
+
+        table.innerHTML = `
+            <thead>
+                <tr>
+                    <th>Sr. No.</th>
+                    <th>Name of Task</th>
+                    <th>Details</th>
+                    <th>Time to Complete</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        `;
+
+        const tbody = table.querySelector("tbody");
+
+        tasks.forEach((taskDoc) => {
+
+            const task = taskDoc.data();
+            const id = taskDoc.id;
+
+            if (task.completed) {
+                completed++;
+            } else {
+                pending++;
+            }
+
+            const tr = document.createElement("tr");
+
+            const values = [
+                srNo++,
+                task.name || "",
+                task.details || "",
+                task.time || ""
+            ];
+
+            values.forEach(value => {
+                const td = document.createElement("td");
+                td.textContent = value;
+                tr.appendChild(td);
+            });
+
+            // STATUS
+            const statusTd = document.createElement("td");
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = !!task.completed;
+
+            const statusText = document.createElement("span");
+            statusText.textContent = task.completed
+                ? " Completed"
+                : " Pending";
+
+            statusText.style.color = task.completed
+                ? "green"
+                : "#d97706";
+
+            checkbox.onchange = async function() {
+                try {
+                    await updateDoc(
+                        doc(db, "monthly_tasks", id),
+                        { completed: checkbox.checked }
+                    );
+
+                    await loadMonthlyTasks();
+
+                } catch(error) {
+                    alert("Status update failed: " + error.message);
+                }
+            };
+
+            statusTd.appendChild(checkbox);
+            statusTd.appendChild(statusText);
+            tr.appendChild(statusTd);
+
+            // ACTION
+            const actionTd = document.createElement("td");
+
+            const edit = document.createElement("button");
+            edit.textContent = "Edit";
+            edit.onclick = function() {
+                window.editMonthlyTask(
+                    id,
+                    task.name,
+                    task.details,
+                    task.time
+                );
+            };
+
+            const del = document.createElement("button");
+            del.textContent = "Delete";
+            del.onclick = function() {
+                window.deleteMonthlyTask(id);
+            };
+
+            actionTd.appendChild(edit);
+            actionTd.appendChild(del);
+
+            tr.appendChild(actionTd);
+
+            tbody.appendChild(tr);
+
+        });
+
+        if (snapshot.empty) {
+            const tr = document.createElement("tr");
+            const td = document.createElement("td");
+
+            td.colSpan = 6;
+            td.textContent = "No tasks added yet";
+
+            tr.appendChild(td);
+            tbody.appendChild(tr);
+        }
+
+        history.appendChild(table);
+
+        document.getElementById("completedCount").textContent = completed;
+        document.getElementById("pendingCount").textContent = pending;
+
+    } catch(error) {
+
+        history.textContent = "Loading failed: " + error.message;
+
+    }
+};
+
+
+window.editMonthlyTask = function(id, name, details, time) {
+
+    monthlyTaskEditingId = id;
+
+    document.getElementById("taskName").value = name;
+    document.getElementById("taskDetails").value = details || "";
+    document.getElementById("taskTime").value = time;
+
+    document.getElementById("taskName").scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+    });
+};
+
+
+window.deleteMonthlyTask = async function(id) {
+
+    if (!confirm("Are you sure you want to delete this task?")) {
+        return;
+    }
+
+    try {
+
+        await deleteDoc(doc(db, "monthly_tasks", id));
+
+        await loadMonthlyTasks();
+
+        alert("Task deleted successfully");
+
+    } catch(error) {
+
+        alert("Delete failed: " + error.message);
+
+    }
+};

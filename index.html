@@ -5,14 +5,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>RV & IV Management</title>
-
-
-
 <link rel="stylesheet" href="style.css">
 </head>
-
 <body>
-
 <div class="container">
 
     <!-- LOGIN -->
@@ -44,6 +39,10 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
     <button class="iv-button" style="background:#7952a3"
         onclick="openSSCD()">
     SSCD
+</button>
+<button class="iv-button" style="background:#198754"
+    onclick="openMonthlyTasks()">
+    Task List Monthly
 </button>
    
 </div>
@@ -426,8 +425,44 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
 </div>
 
 <script type="module" src="script.js"></script>
+<div id="monthlyTasksPage" style="display:none;">
 
+
+ <h3>Task Summary</h3>
+
+    <p>Completed: <span id="completedCount">0</span></p>
+    <p>Pending: <span id="pendingCount">0</span></p>
+
+    <h3>Task History</h3>
+
+    <div id="monthlyTasksHistory"></div>
+    
+
+    <button onclick="goHome()">Back</button>
+
+    <hr>
+
+    <label>Name of Task</label>
+    <input type="text" id="taskName" placeholder="Enter task name">
+
+    <br><br>
+
+    <label>Details</label>
+    <textarea id="taskDetails" placeholder="Enter details"></textarea>
+
+    <br><br>
+
+    <label>Time to Complete</label>
+    <input type="text" id="taskTime" placeholder="e.g. 2 days">
+
+    <br><br>
+
+    <button onclick="saveMonthlyTask()">Save Task</button>
+
+    <hr>
+
+   
+
+</div>
 </body>
-
-
 </html>
