@@ -568,3 +568,257 @@ button { cursor: pointer; }
 }
 
 
+
+/* ===== RV & IV MODERN DESIGN ===== */
+
+/* Form sections */
+#rvSection,
+#ivSection {
+    background: #f4f7fb;
+    padding: 18px;
+    border-radius: 14px;
+}
+
+/* Headings */
+#rvSection h2,
+#ivSection h2 {
+    font-size: 23px;
+    font-weight: 700;
+    margin-bottom: 18px;
+    letter-spacing: 0.4px;
+}
+
+/* RV heading */
+#rvSection h2 {
+    color: #17365d;
+    border-bottom: 3px solid #17365d;
+    padding-bottom: 10px;
+}
+
+/* IV heading */
+#ivSection h2 {
+    color: #17634b;
+    border-bottom: 3px solid #17634b;
+    padding-bottom: 10px;
+}
+
+/* Input fields */
+#rvSection input,
+#rvSection select,
+#rvSection textarea,
+#ivSection input,
+#ivSection select,
+#ivSection textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #d1d9e6;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 10px;
+}
+
+/* Input focus */
+#rvSection input:focus,
+#rvSection select:focus,
+#ivSection input:focus,
+#ivSection select:focus {
+    border-color: #3478bd;
+    box-shadow: 0 0 0 3px rgba(52,120,189,0.12);
+}
+
+/* Buttons */
+#rvSection button,
+#ivSection button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 17px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin: 4px;
+}
+
+/* RV buttons */
+#rvSection button {
+    background: #17365d;
+    color: white;
+}
+
+/* IV buttons */
+#ivSection button {
+    background: #17634b;
+    color: white;
+}
+
+/* Button hover */
+#rvSection button:hover {
+    background: #244f80;
+}
+
+#ivSection button:hover {
+    background: #21815f;
+}
+
+/* Tables */
+#rvSection table,
+#ivSection table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+#rvSection th,
+#ivSection th {
+    background: #e5edf7;
+    color: #17365d;
+    padding: 11px 8px;
+}
+
+#ivSection th {
+    background: #e1f0e9;
+    color: #17634b;
+}
+
+#rvSection td,
+#ivSection td {
+    padding: 9px 8px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* ===== RV FORM DESIGN ===== */
+
+#formArea .card {
+    background: #ffffff;
+    border: 1px solid #d9e2ef;
+    border-top: 5px solid #17365d;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(23, 54, 93, 0.10);
+}
+
+#formArea h2 {
+    color: #17365d;
+    font-size: 24px;
+    font-weight: 700;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e5edf7;
+}
+
+#formArea label {
+    display: block;
+    color: #263b55;
+    font-weight: 600;
+    margin: 14px 0 7px;
+}
+
+#formArea input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    background: #f8fafc;
+    font-size: 15px;
+}
+
+#formArea input:focus {
+    border-color: #17365d;
+    background: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(23,54,93,0.10);
+}
+
+#formArea button {
+    border-radius: 9px;
+    font-weight: 600;
+    padding: 12px 18px;
+    margin: 5px 3px;
+    transition: 0.2s;
+}
+
+#formArea .add-button {
+    background: #e6eef8;
+    color: #17365d;
+    border: 1px solid #17365d;
+}
+
+#formArea .action-button {
+    background: #17365d;
+    color: white;
+    border: none;
+}
+
+#formArea .secondary-button {
+    background: #64748b;
+    color: white;
+}
+
+/* ===== IV FORM DESIGN ===== */
+
+#ivFormArea .card {
+    background: #ffffff;
+    border: 1px solid #d9e9e1;
+    border-top: 5px solid #17634b;
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 5px 20px rgba(23, 99, 75, 0.10);
+}
+
+#ivFormArea h2 {
+    color: #17634b;
+    font-size: 24px;
+    font-weight: 700;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e1f0e9;
+}
+
+#ivFormArea label {
+    display: block;
+    color: #245344;
+    font-weight: 600;
+    margin: 14px 0 7px;
+}
+
+#ivFormArea input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbded4;
+    border-radius: 9px;
+    background: #f7fbf8;
+    font-size: 15px;
+}
+
+#ivFormArea input:focus {
+    border-color: #17634b;
+    background: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(23,99,75,0.10);
+}
+
+#ivFormArea button {
+    border-radius: 9px;
+    font-weight: 600;
+    padding: 12px 18px;
+    margin: 5px 3px;
+    transition: 0.2s;
+}
+
+#ivFormArea .add-button {
+    background: #e1f0e9;
+    color: #17634b;
+    border: 1px solid #17634b;
+}
+
+#ivFormArea .action-button {
+    background: #17634b;
+    color: white;
+    border: none;
+}
+
+#ivFormArea .secondary-button {
+    background: #64748b;
+    color: white;
+}
