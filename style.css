@@ -277,21 +277,47 @@ button { cursor: pointer; }
 #sscdArea, #sscdPrintArea {
     display: none;
 }
+
 .sscd-table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate;
+    border-spacing: 0 10px;
     margin-top: 12px;
 }
-.sscd-table th,
-.sscd-table td {
-    border: 1px solid #ccc;
-    padding: 9px 6px;
-    text-align: left;
-    font-size: 14px;
-}
+
 .sscd-table th {
-    background: #e9eef5;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 12px 10px;
+    text-align: left;
+    font-size: 13px;
+    white-space: nowrap;
 }
+
+.sscd-table tbody tr {
+    background: #ffffff;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+.sscd-table tbody td {
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 14px 10px;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.sscd-table tbody td:first-child {
+    border-left: 1px solid #e2e8f0;
+    border-radius: 10px 0 0 10px;
+}
+
+.sscd-table tbody td:last-child {
+    border-right: 1px solid #e2e8f0;
+    border-radius: 0 10px 10px 0;
+}
+
+
 .sscd-edit {
     background: #198754;
     color: white;
@@ -336,8 +362,14 @@ button { cursor: pointer; }
     }
 
     .sscd-table-wrap {
-        overflow-x: auto;
-    }
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.sscd-table {
+    min-width: 850px;
+}
 }
 @media print {
     #sscdArea {
@@ -394,7 +426,7 @@ button { cursor: pointer; }
     font-size: 18px;
 }
 
-#monthlyTasksHistory > div {
+#monthlyTasksHistory  div {
     background: #ffffff;
     border: 1px solid #e2e8f0 !important;
     border-radius: 14px !important;
@@ -821,4 +853,46 @@ button { cursor: pointer; }
 #ivFormArea .secondary-button {
     background: #64748b;
     color: white;
+}
+
+/* RV and IV Add/Delete buttons in one line */
+
+#formArea .add-button,
+#ivFormArea .add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    margin: 5px 4px;
+    vertical-align: middle;
+}
+
+/* Keep item rows and their buttons aligned */
+#itemsContainer > div,
+#ivFormArea [id*="itemsContainer"] > div {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 6px;
+}
+
+#itemsContainer button,
+#ivFormArea [id*="itemsContainer"] button {
+    flex-shrink: 0;
+}
+
+.sscd-table th,
+.sscd-table td {
+    white-space: nowrap;
+}
+
+.sscd-table th:nth-child(2),
+.sscd-table td:nth-child(2) {
+    min-width: 110px;
+}
+
+.sscd-table th:nth-child(5),
+.sscd-table td:nth-child(5) {
+    min-width: 120px;
 }
