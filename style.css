@@ -896,3 +896,20 @@ button { cursor: pointer; }
 .sscd-table td:nth-child(5) {
     min-width: 120px;
 }
+@media (min-width: 601px) {
+    .sscd-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .sscd-table {
+        width: 100%;
+        min-width: 850px;
+        table-layout: auto;
+    }
+
+    .sscd-table th:last-child,
+    .sscd-table td:last-child {
+        min-width: 110px;
+    }
+}
