@@ -1279,6 +1279,20 @@ window.openStationeryChecklist = function() {
 window.openStationeryDemand = function() {
     window.open("Stationery_Demand_Sheet.pdf", "_blank");
 };
+
+
+
+window.openStationeryOrder = function() {
+    document.getElementById("stationeryMenu").style.display = "none";
+    document.getElementById("stationeryOrderPage").style.display = "block";
+
+    stationeryOrdersData = [];
+
+    addStationeryOrderRow();
+};
+
+
+
 window.backToStationeryMenu = function() {
 
     document.getElementById("stationeryPage").style.display = "none";
@@ -1296,6 +1310,177 @@ let monthlyTaskEditingId = null;
 
 const monthlyTasksCollection = collection(db, "monthly_tasks");
 const stationeryCollection = doc(db, "stationery", "office_checklist");
+const stationeryOrdersCollection = collection(db, "stationery_orders");
+let stationeryOrdersData = [];
+let stationeryOrderEditingId = null;
+
+
+
+
+// Paste the new function here
+window.addStationeryOrderRow = function() {
+
+    stationeryOrdersData.push({
+        id: Date.now(),
+        itemName: "",
+        qty: "",
+        rate: "",
+        remarks: ""
+    });
+
+    renderStationeryOrders();
+};
+window.renderStationeryOrders = function() {
+
+    let html = `
+        <div style="overflow-x:auto;">
+        <table class="stationery-table">
+            <thead>
+                <tr>
+                    <th>Sr No</th>
+                    <th>Items Name</th>
+                    <th>Nos Qty</th>
+                    <th>Rate</th>
+                    <th>Total</th>
+                    <th>Remarks</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    stationeryOrdersData.forEach((item, index) => {
+
+        let total = (Number(item.qty) || 0) * (Number(item.rate) || 0);
+
+        html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>
+                    <input value="${escapeHTML(item.itemName)}"
+                    onchange="updateStationeryOrderField(${index}, 'itemName', this.value)">
+                </td>
+                <td>
+                    <input type="number" value="${item.qty}"
+                    onchange="updateStationeryOrderField(${index}, 'qty', this.value)">
+                </td>
+                <td>
+                    <input type="number" value="${item.rate}"
+                    onchange="updateStationeryOrderField(${index}, 'rate', this.value)">
+                </td>
+                <td>${total.toFixed(2)}</td>
+                <td>
+                    <input value="${escapeHTML(item.remarks)}"
+                    onchange="updateStationeryOrderField(${index}, 'remarks', this.value)">
+                </td>
+                <td>
+                    <button onclick="deleteStationeryOrderRow(${index})">Delete</button>
+                </td>
+            </tr>
+        `;
+    });
+
+    html += `</tbody></table></div>`;
+
+    document.getElementById("stationeryOrderTable").innerHTML = html;
+};
+window.updateStationeryOrderField = function(index, field, value) {
+
+    stationeryOrdersData[index][field] = value;
+
+    renderStationeryOrders();
+};
+
+
+window.deleteStationeryOrderRow = function(index) {
+
+    if (confirm("Delete this row?")) {
+        stationeryOrdersData.splice(index, 1);
+        renderStationeryOrders();
+    }
+};
+window.saveStationeryOrder = async function() {
+
+    const validItems = stationeryOrdersData.filter(item =>
+        item.itemName.trim() !== ""
+    );
+
+    if (validItems.length === 0) {
+        alert("Please enter at least one item name");
+        return;
+    }
+
+    try {
+
+        if (stationeryOrderEditingId) {
+
+            await updateDoc(
+                doc(db, "stationery_orders", stationeryOrderEditingId),
+                {
+                    items: validItems,
+                    updatedAt: new Date().toISOString()
+                }
+            );
+
+            stationeryOrderEditingId = null;
+
+            alert("Order updated successfully");
+
+        } else {
+
+            await addDoc(stationeryOrdersCollection, {
+                items: validItems,
+                createdAt: new Date().toISOString()
+            });
+
+            alert("Order saved successfully");
+        }
+
+        stationeryOrdersData = [];
+        addStationeryOrderRow();
+
+        await loadStationeryOrders();
+
+    } catch (error) {
+        alert("Error: " + error.message);
+    }
+};
+window.loadStationeryOrders = async function() {
+
+    try {
+        const snapshot = await getDocs(stationeryOrdersCollection);
+
+        let html = "";
+
+        snapshot.forEach((orderDoc) => {
+
+            const order = orderDoc.data();
+
+            html += `
+                <div class="card">
+                    <h4>Order Date: ${new Date(order.createdAt).toLocaleDateString("en-IN")}</h4>
+
+                    <p>Total Items: ${order.items.length}</p>
+
+                    <button onclick="editStationeryOrder('${orderDoc.id}')">
+                        Edit
+                    </button>
+
+                    <button onclick="deleteStationeryOrder('${orderDoc.id}')">
+                        Delete
+                    </button>
+                </div>
+            `;
+        });
+
+        document.getElementById("stationeryOrderHistory").innerHTML =
+            html || "No saved orders yet.";
+
+    } catch (error) {
+        alert("Error loading orders: " + error.message);
+    }
+};
+
 window.saveMonthlyTask = async function() {
 
     const name = document.getElementById("taskName").value.trim();
@@ -1583,6 +1768,48 @@ window.loadStationery = async function() {
         
         checklist.innerHTML = "Error loading checklist: " + error.message;
         
+    }
+};
+window.deleteStationeryOrder = async function(id) {
+
+    if (!confirm("Delete this saved order?")) return;
+
+    try {
+        await deleteDoc(doc(db, "stationery_orders", id));
+
+        alert("Order deleted successfully");
+
+        loadStationeryOrders();
+
+    } catch (error) {
+        alert("Delete failed: " + error.message);
+    }
+};
+window.editStationeryOrder = async function(id) {
+
+    try {
+        const snapshot = await getDocs(stationeryOrdersCollection);
+
+        const found = snapshot.docs.find(d => d.id === id);
+
+        if (!found) {
+            alert("Order not found");
+            return;
+        }
+
+        const order = found.data();
+
+        stationeryOrdersData = order.items;
+        stationeryOrderEditingId = id;
+
+        renderStationeryOrders();
+
+        document.getElementById("stationeryOrderTable").scrollIntoView({
+            behavior: "smooth"
+        });
+
+    } catch (error) {
+        alert("Edit failed: " + error.message);
     }
 };
 window.renderStationeryTable = function() {

@@ -470,9 +470,10 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
 </div>
 
 <div id="stationeryMenu" style="display:none;">
+    
     <button class="iv-button" onclick="backToHome()">
     ← Back to Home
-</button>
+    </button>
 
     <h2>Stationery Management</h2>
 
@@ -480,10 +481,16 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
         Stationery Checklist
     </button>
     <button class="iv-button" onclick="openStationeryDemand()">
-    Stationery Demand Sheet
-</button>
+        Stationery Demand Sheet
+    </button>
+
+    <button class="iv-button" onclick="openStationeryOrder()">
+        Stationary Order
+    </button>
 
 </div>
+
+
 <div id="stationeryPage" style="display:none;">
 
     <h2>Stationery Management</h2>
@@ -515,28 +522,41 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
     ← Back
 </button>
 </div>
+
     <!-- STATIONERY DEMAND SHEET -->
 
 <div id="stationeryDemandPage" style="display:none;">
+</div>
+<div id="stationeryOrderPage" style="display:none;">
 
-    <div id="demandPrintArea">
+    <h2>STATIONARY ORDER</h2>
 
-        <h2>STATIONERY DEMAND SHEET</h2>
-        <h3>3 GUJ AIR SQN NCC</h3>
+    <div class="card">
 
-        
+        <div id="stationeryOrderTable"></div>
+        <h3>Saved Orders</h3>
+
+<div id="stationeryOrderHistory"></div>
+
+        <button class="iv-button" onclick="addStationeryOrderRow()">
+            + Add Row
+        </button>
+
+        <button class="iv-button" onclick="saveStationeryOrder()">
+            Save Order
+        </button>
+
+        <button class="iv-button" onclick="backToStationeryMenu()">
+            ← Back
+        </button>
 
     </div>
 
-    <button class="iv-button" onclick="window.print()">
-        Print Demand Sheet
-    </button>
-
-    <button class="iv-button" onclick="backToStationeryMenu()">
-        ← Back
-    </button>
+</div>
 
 </div>
-</div>
+
+
+
 </body>
 </html>
