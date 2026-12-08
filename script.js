@@ -15,9 +15,10 @@ import {
     addDoc,
     updateDoc,
     deleteDoc,
-    doc
+    doc,
+    getDoc,
+    setDoc
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-
 
 // FIREBASE CONFIGURATION
 const firebaseConfig = {
@@ -1251,11 +1252,47 @@ window.openMonthlyTasks = function() {
     loadMonthlyTasks();
 };
 // MONTHLY TASKS
+window.openStationery = function() {
+    
+    document.getElementById("home").style.display = "none";
+    
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
+    document.getElementById("sscdPrintArea").style.display = "none";
+    document.getElementById("monthlyTasksPage").style.display = "none";
+    
+    document.getElementById("stationeryPage").style.display = "none";
+    document.getElementById("stationeryMenu").style.display = "block";
+};
+
+
+window.openStationeryChecklist = function() {
+    
+    document.getElementById("stationeryMenu").style.display = "none";
+    document.getElementById("stationeryPage").style.display = "block";
+    
+    loadStationery();
+};
+window.backToStationeryMenu = function() {
+
+    document.getElementById("stationeryPage").style.display = "none";
+    document.getElementById("stationeryMenu").style.display = "block";
+
+};
+window.backToHome = function() {
+
+    document.getElementById("stationeryMenu").style.display = "none";
+    document.getElementById("home").style.display = "block";
+
+};
 
 let monthlyTaskEditingId = null;
 
 const monthlyTasksCollection = collection(db, "monthly_tasks");
-
+const stationeryCollection = doc(db, "stationery", "office_checklist");
 window.saveMonthlyTask = async function() {
 
     const name = document.getElementById("taskName").value.trim();
@@ -1501,5 +1538,210 @@ window.deleteMonthlyTask = async function(id) {
 
         alert("Delete failed: " + error.message);
 
+    }
+};
+const stationeryTasks = [
+    { id: 1, name: "Staff Place Demand", details: "", completed: false },
+    { id: 2, name: "CO Approval", details: "", completed: false },
+    { id: 3, name: "GeM Order", details: "", completed: false },
+    { id: 4, name: "Office Order Upload", details: "", completed: false },
+    { id: 5, name: "Stationery Received", details: "", completed: false },
+    { id: 6, name: "Take on Charge and Issue to Staff", details: "", completed: false },
+    { id: 7, name: "Bills Cleared", details: "", completed: false }
+];
+let stationeryData = [];
+window.loadStationery = async function() {
+    
+    const checklist = document.getElementById("stationeryChecklist");
+    const summary = document.getElementById("stationerySummary");
+    
+    checklist.innerHTML = "Loading...";
+    
+    try {
+        
+        const snapshot = await getDoc(stationeryCollection);
+        
+        let saved = snapshot.exists() ? snapshot.data() : {};
+        
+        if (Array.isArray(saved.tasks)) {
+            stationeryData = saved.tasks;
+        } else {
+            const oldCompleted = saved.completed || [];
+            
+            stationeryData = stationeryTasks.map((task, index) => ({
+                ...task,
+                completed: oldCompleted.includes(index)
+            }));
+        }
+        
+        renderStationeryTable();
+        
+    } catch (error) {
+        
+        checklist.innerHTML = "Error loading checklist: " + error.message;
+        
+    }
+};
+window.renderStationeryTable = function() {
+
+    const checklist = document.getElementById("stationeryChecklist");
+
+    let completed = stationeryData.filter(t => t.completed).length;
+    let pending = stationeryData.length - completed;
+
+    document.getElementById("stationerySummary").innerHTML = `
+        <div style="display:flex; gap:20px; margin-bottom:15px;">
+            <b>Completed: ${completed}</b>
+            <b>Pending: ${pending}</b>
+        </div>
+    `;
+
+    let html = `
+        <div style="overflow-x:auto;">
+        <table class="stationery-table">
+            <thead>
+                <tr>
+                    <th>Sr No</th>
+                    <th>Task Name</th>
+                    <th>Details</th>
+                    <th>Checklist</th>
+                    <th>Edit</th>
+                    <th>Delete</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+    stationeryData.forEach((task, index) => {
+
+        html += `
+            <tr>
+                <td>${index + 1}</td>
+                <td>${escapeHTML(task.name)}</td>
+                <td>${escapeHTML(task.details || "")}</td>
+                <td>
+                    <input type="checkbox"
+                        ${task.completed ? "checked" : ""}
+                        onchange="toggleStationery(${index}, this.checked)">
+                </td>
+                <td>
+                    <button onclick="editStationery(${index})">Edit</button>
+                </td>
+                <td>
+                    <button onclick="deleteStationery(${index})">Delete</button>
+                </td>
+            </tr>
+        `;
+
+    });
+
+    html += `
+            </tbody>
+        </table>
+        </div>
+    `;
+
+    checklist.innerHTML = html;
+};
+window.toggleStationery = async function(index, checked) {
+    
+    stationeryData[index].completed = checked;
+    
+    try {
+        
+        await setDoc(stationeryCollection, {
+            tasks: stationeryData
+        });
+        
+        renderStationeryTable();
+        
+    } catch (error) {
+        
+        alert("Error saving: " + error.message);
+        loadStationery();
+        
+    }
+};
+window.editStationery = async function(index) {
+
+    const task = stationeryData[index];
+
+    const name = prompt("Enter Task Name:", task.name);
+    if (name === null) return;
+
+    const details = prompt("Enter Details:", task.details || "");
+    if (details === null) return;
+
+    if (!name.trim()) {
+        alert("Task Name cannot be empty");
+        return;
+    }
+
+    stationeryData[index].name = name.trim();
+    stationeryData[index].details = details.trim();
+
+    await setDoc(stationeryCollection, {
+        tasks: stationeryData
+    });
+
+    renderStationeryTable();
+};
+
+
+window.deleteStationery = async function(index) {
+
+    if (!confirm("Are you sure you want to delete this task?")) return;
+
+    stationeryData.splice(index, 1);
+
+    await setDoc(stationeryCollection, {
+        tasks: stationeryData
+    });
+
+    renderStationeryTable();
+};
+window.updateStationerySummary = function(completed) {
+
+    const total = stationeryTasks.length;
+    const done = completed.length;
+    const pending = total - done;
+
+    document.getElementById("stationerySummary").innerHTML = `
+        <div style="display:flex; gap:15px; margin-bottom:15px;">
+            <div>Completed: <b>${done}</b></div>
+            <div>Pending: <b>${pending}</b></div>
+        </div>
+    `;
+};
+window.addStationeryTask = async function() {
+    
+    const name = document.getElementById("stationeryTaskName").value.trim();
+    const details = document.getElementById("stationeryTaskDetails").value.trim();
+    
+    if (!name) {
+        alert("Please enter Task Name");
+        return;
+    }
+    
+    stationeryData.push({
+        id: Date.now(),
+        name: name,
+        details: details,
+        completed: false
+    });
+    
+    try {
+        
+        await setDoc(stationeryCollection, {
+            tasks: stationeryData
+        });
+        
+        document.getElementById("stationeryTaskName").value = "";
+        document.getElementById("stationeryTaskDetails").value = "";
+        
+        renderStationeryTable();
+        
+    } catch (error) {
+        alert("Error saving task: " + error.message);
     }
 };
