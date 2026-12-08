@@ -468,6 +468,7 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
    
 
 </div>
+
 <div id="stationeryMenu" style="display:none;">
     <button class="iv-button" onclick="backToHome()">
     ← Back to Home
@@ -478,6 +479,9 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
     <button class="iv-button" onclick="openStationeryChecklist()">
         Stationery Checklist
     </button>
+    <button class="iv-button" onclick="openStationeryDemand()">
+    Stationery Demand Sheet
+</button>
 
 </div>
 <div id="stationeryPage" style="display:none;">
@@ -511,7 +515,28 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
     ← Back
 </button>
 </div>
-    
+    <!-- STATIONERY DEMAND SHEET -->
+
+<div id="stationeryDemandPage" style="display:none;">
+
+    <div id="demandPrintArea">
+
+        <h2>STATIONERY DEMAND SHEET</h2>
+        <h3>3 GUJ AIR SQN NCC</h3>
+
+        
+
+    </div>
+
+    <button class="iv-button" onclick="window.print()">
+        Print Demand Sheet
+    </button>
+
+    <button class="iv-button" onclick="backToStationeryMenu()">
+        ← Back
+    </button>
+
+</div>
 </div>
 </body>
 </html>

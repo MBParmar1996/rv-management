@@ -1276,6 +1276,9 @@ window.openStationeryChecklist = function() {
     
     loadStationery();
 };
+window.openStationeryDemand = function() {
+    window.open("Stationery_Demand_Sheet.pdf", "_blank");
+};
 window.backToStationeryMenu = function() {
 
     document.getElementById("stationeryPage").style.display = "none";
@@ -1285,7 +1288,7 @@ window.backToStationeryMenu = function() {
 window.backToHome = function() {
 
     document.getElementById("stationeryMenu").style.display = "none";
-    document.getElementById("home").style.display = "block";
+    document.getElementById("home").style.display = "flex";
 
 };
 
