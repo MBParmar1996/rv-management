@@ -433,6 +433,7 @@ button { cursor: pointer; }
     padding: 16px !important;
     margin-bottom: 14px !important;
     box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+    font-size: 18px;
 }
 
 #monthlyTasksHistory h3 {
