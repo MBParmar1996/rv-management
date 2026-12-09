@@ -238,8 +238,9 @@ button { cursor: pointer; }
 }
 @page {
     size: A4 portrait;
-    margin: 0;
+    margin: 10mm;
 }
+
 @media print {
     html, body {
         width: 210mm;
@@ -376,9 +377,7 @@ button { cursor: pointer; }
         display: none !important;
     }
 
-    #sscdPrintArea {
-        display: none !important;
-    }
+    
 
     #sscdPrintArea.printing {
         display: block !important;
@@ -519,9 +518,7 @@ button { cursor: pointer; }
 }
 /* TASK SUMMARY ONE LINE */
 
-#monthlyTasksPage h3 {
-    margin-bottom: 10px;
-}
+
 
 #monthlyTasksPage #completedCount,
 #monthlyTasksPage #pendingCount {
@@ -897,23 +894,7 @@ button { cursor: pointer; }
 .sscd-table td:nth-child(5) {
     min-width: 120px;
 }
-@media (min-width: 601px) {
-    .sscd-table-wrap {
-        width: 100%;
-        overflow-x: auto;
-    }
 
-    .sscd-table {
-        width: 100%;
-        min-width: 850px;
-        table-layout: auto;
-    }
-
-    .sscd-table th:last-child,
-    .sscd-table td:last-child {
-        min-width: 110px;
-    }
-}
 #sscdArea .card {
     min-width: 0;
     max-width: 100%;
@@ -1007,18 +988,7 @@ button { cursor: pointer; }
     min-height: 35px !important;
     padding: 6px 10px !important;
 }
-/* STATIONERY TABLE DESIGN */
 
-#stationeryChecklist {
-    width: 100%;
-    margin-top: 15px;
-}
-
-#stationeryChecklist > div {
-    width: 100%;
-    overflow-x: auto;
-    border-radius: 10px;
-}
 
 
 
@@ -1079,14 +1049,7 @@ button { cursor: pointer; }
     height: 18px;
     cursor: pointer;
 }
-/* STATIONERY DEMAND SHEET */
-.demand-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-    margin-top: 15px;
-    font-size: 11px;
-}
+
 
 #demandPrintArea h2,
 #demandPrintArea h3 {
@@ -1111,7 +1074,7 @@ button { cursor: pointer; }
 
 @page {
     size: A4 portrait;
-    margin: 10mm;
+    margin: 0;
 }
 
 .demand-table {
@@ -1145,19 +1108,28 @@ button { cursor: pointer; }
     body * {
         visibility: hidden !important;
     }
-
+    
     #demandPrintArea,
     #demandPrintArea * {
         visibility: visible !important;
     }
-
+    
+    #previewArea.printing,
+    #previewArea.printing *,
+    #ivPreviewArea.printing,
+    #ivPreviewArea.printing *,
+    #sscdPrintArea.printing,
+    #sscdPrintArea.printing * {
+        visibility: visible !important;
+    }
+    
     #demandPrintArea {
         position: absolute;
         left: 0;
         top: 0;
         width: 100%;
     }
-
+    
     #stationeryDemandPage button {
         display: none !important;
     }

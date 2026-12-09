@@ -1182,7 +1182,8 @@ window.printSSCDStatement = function() {
 
     let totalFund = 0;
     let totalExp = 0;
-
+    console.log("SSCD Funds:", sscdFunds);
+    console.log("SSCD Expenses:", sscdExpenses);
     sscdFunds.forEach((fund, index) => {
         totalFund += Number(fund.amount || 0);
 

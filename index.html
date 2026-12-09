@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
+    <div class="container">
 
     <!-- LOGIN -->
     <div id="loginArea">
@@ -243,79 +243,60 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
     <!-- SSCD MODULE -->
     <div id="sscdArea">
 
-    <div class="card">
-        <h2>SSCD FUND MANAGEMENT</h2>
-
-        <button class="action-button secondary-button"
-                onclick="goHome()">Back to Home</button>
-    </div>
+        <div class="card">
+            <h2>SSCD FUND MANAGEMENT</h2>
+            <button class="action-button secondary-button"onclick="goHome()">Back to Home</button>
+        </div>
 
     <!-- FUND RECEIVED -->
 
-    <div class="card">
-        <h2>Fund Received</h2>
+        <div class="card">
+            <h2>Fund Received</h2>
+            <label>Date (DD/MM/YYYY)</label>
+            
+            <input type="text" id="sscdFundDate"placeholder="DD/MM/YYYY" maxlength="10">
+            <label>Fund Amount (₹)</label>
+            <input type="number" id="sscdFundAmount"placeholder="Enter amount" min="0" step="0.01">
 
-        <label>Date (DD/MM/YYYY)</label>
-        <input type="text" id="sscdFundDate"
-               placeholder="DD/MM/YYYY" maxlength="10">
+            <button class="action-button" id="sscdFundSave"onclick="saveSSCDFund()">Save Fund</button>
+            <button class="action-button secondary-button"onclick="resetSSCDFund()">Clear</button>
 
-        <label>Fund Amount (₹)</label>
-        <input type="number" id="sscdFundAmount"
-               placeholder="Enter amount" min="0" step="0.01">
+            <h3>Fund Received Details</h3>
 
-        <button class="action-button" id="sscdFundSave"
-                onclick="saveSSCDFund()">Save Fund</button>
-
-        <button class="action-button secondary-button"
-                onclick="resetSSCDFund()">Clear</button>
-
-        <h3>Fund Received Details</h3>
-
-        <div class="sscd-table-wrap">
-            <table class="sscd-table">
-                <thead>
-                    <tr>
-                        <th>Sr.</th>
-                        <th>Date</th>
-                        <th>Amount (₹)</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="sscdFundHistory"></tbody>
-            </table>
+            <div class="sscd-table-wrap">
+                <table class="sscd-table">
+                    <thead>
+                        <tr>
+                            <th>Sr.</th>
+                            <th>Date</th>
+                            <th>Amount (₹)</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="sscdFundHistory"></tbody>
+                </table>
+            </div>
         </div>
-    </div>
 
     <!-- EXPENDITURE -->
 
-    <div class="card">
-        <h2>Expenditure</h2>
+            <h2>Expenditure</h2>
 
-        <label>Date of Activity (DD/MM/YYYY)</label>
-        <input type="text" id="sscdExpDate"
-               placeholder="DD/MM/YYYY" maxlength="10">
+            <label>Date of Activity (DD/MM/YYYY)</label>
+            <input type="text" id="sscdExpDate"placeholder="DD/MM/YYYY" maxlength="10">
+            <label>Name of Activity</label>
+            <input type="text" id="sscdActivity"placeholder="Enter activity name">
+            <label>Expenditure Remarks</label>
+            <input type="text" id="sscdRemarks"placeholder="Enter expenditure remarks">
+            <label>Amount (₹)</label>
+            <input type="number" id="sscdExpAmount"placeholder="Enter amount" min="0" step="0.01">
 
-        <label>Name of Activity</label>
-        <input type="text" id="sscdActivity"
-               placeholder="Enter activity name">
+            <button class="action-button" id="sscdExpSave"onclick="saveSSCDExp()">Save Expenditure</button>
+            <button class="action-button secondary-button"onclick="resetSSCDExp()">Clear</button>
 
-        <label>Expenditure Remarks</label>
-        <input type="text" id="sscdRemarks"
-               placeholder="Enter expenditure remarks">
+            <h3>Expenditure Details</h3>
 
-        <label>Amount (₹)</label>
-        <input type="number" id="sscdExpAmount"
-               placeholder="Enter amount" min="0" step="0.01">
-
-        <button class="action-button" id="sscdExpSave"
-                onclick="saveSSCDExp()">Save Expenditure</button>
-
-        <button class="action-button secondary-button"
-                onclick="resetSSCDExp()">Clear</button>
-
-        <h3>Expenditure Details</h3>
-
-        <div class="sscd-table-wrap">
+            <div class="sscd-table-wrap">
             <table class="sscd-table">
                 <thead>
                     <tr>
@@ -329,14 +310,13 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
                 </thead>
                 <tbody id="sscdExpHistory"></tbody>
             </table>
+            </div>
         </div>
-    </div>
 
     <!-- BALANCE -->
 
     <div class="card">
         <h2>Fund Balance</h2>
-
         <div class="sscd-summary">
             <div>
                 <strong>Total Fund Received</strong>
@@ -352,21 +332,15 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
 
             <div>
                 <strong>Remaining Balance</strong>
-                <strong id="sscdBalance"
-                       style="color:green;font-size:20px">
-                    ₹0.00
-                </strong>
+                <strong id="sscdBalance"style="color:green;font-size:20px">₹0.0</strong>
             </div>
         </div>
 
-        <button class="action-button"
-                onclick="printSSCDStatement()">
-            Print Full Statement (A4 )
-        </button>
+        <button class="action-button"onclick="printSSCDStatement()">Print Full Statement (A4 )</button>
     </div>
 
 </div>
-    <!-- TA / DA MODULE -->
+    
    
     <!-- SSCD PRINT STATEMENT -->
     <div id="sscdPrintArea">
@@ -428,8 +402,9 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
 </div>
 </div>
 
-<script type="module" src="script.js"></script>
-<div id="monthlyTasksPage" style="display:none;">
+        <script type="module" src="script.js"></script>
+        
+    <div id="monthlyTasksPage" style="display:none;">
 
 
  <h3>Task Summary</h3>
@@ -469,7 +444,7 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
 
 </div>
 
-<div id="stationeryMenu" style="display:none;">
+    <div id="stationeryMenu" style="display:none;">
     
     <button class="iv-button" onclick="backToHome()">
     ← Back to Home
@@ -489,74 +464,42 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
     </button>
 
 </div>
+    <div id="stationeryPage" style="display:none;">
 
+        <h2>Stationery Management</h2>
 
-<div id="stationeryPage" style="display:none;">
+        <div id="stationerySummary"></div>
+        <div id="stationeryChecklist"></div>
+        
+        <div class="card" id="stationeryAddForm">
+            <h3>Add New Task</h3>
+            <label>Task Name</label>
+            <input type="text" id="stationeryTaskName"placeholder="Enter task name">
+            <label>Details</label>
+            <textarea id="stationeryTaskDetails"placeholder="Enter details"></textarea>
+            <button class="iv-button"onclick="addStationeryTask()">Save Task</button>
+            <button class="iv-button" style="background:#64748b; margin-top:10px;"onclick="backToStationeryMenu()">← Back</button>
+        </div>
 
-    <h2>Stationery Management</h2>
-    
-    
-    
-    <div id="stationerySummary"></div>
-    
-    <div id="stationeryChecklist"></div>
-    <div class="card" id="stationeryAddForm">
+        <!-- STATIONERY DEMAND SHEET -->
 
-    <h3>Add New Task</h3>
+        <div id="stationeryDemandPage" style="display:none;"></div>
+        <div id="stationeryOrderPage" style="display:none;">
+            <h2>STATIONARY ORDER</h2>
+            <div class="card">
 
-    <label>Task Name</label>
-    <input type="text" id="stationeryTaskName"
-        placeholder="Enter task name">
+                <div id="stationeryOrderTable"></div>
+                <h3>Saved Orders</h3>
 
-    <label>Details</label>
-    <textarea id="stationeryTaskDetails"
-        placeholder="Enter details"></textarea>
+                <div id="stationeryOrderHistory"></div>
 
-    <button class="iv-button"
-        onclick="addStationeryTask()">
-        Save Task
-    </button>
-<button class="iv-button" 
-    style="background:#64748b; margin-top:10px;"
-    onclick="backToStationeryMenu()">
-    ← Back
-</button>
-</div>
-
-    <!-- STATIONERY DEMAND SHEET -->
-
-<div id="stationeryDemandPage" style="display:none;">
-</div>
-<div id="stationeryOrderPage" style="display:none;">
-
-    <h2>STATIONARY ORDER</h2>
-
-    <div class="card">
-
-        <div id="stationeryOrderTable"></div>
-        <h3>Saved Orders</h3>
-
-<div id="stationeryOrderHistory"></div>
-
-        <button class="iv-button" onclick="addStationeryOrderRow()">
-            + Add Row
-        </button>
-
-        <button class="iv-button" onclick="saveStationeryOrder()">
-            Save Order
-        </button>
-
-        <button class="iv-button" onclick="backToStationeryMenu()">
-            ← Back
-        </button>
-
+                <button class="iv-button" onclick="addStationeryOrderRow()">+ Add Row</button>
+                <button class="iv-button" onclick="saveStationeryOrder()">Save Order</button>
+                <button class="iv-button" onclick="backToStationeryMenu()">← Back</button>
+            </div>
+        </div>
+        
     </div>
-
-</div>
-
-</div>
-
-
 
 </body>
 </html>
