@@ -12,16 +12,24 @@ html, body {
 .container {
     width: 100%;
     max-width: 750px;
-    margin: auto;
+    margin: 20px auto;
+    padding: 20px;
+    box-sizing: border-box;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px #00000012;
 }
 .home {
-    min-height: 85vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 15px;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    width: 100%;
+    max-width: 750px;
+    margin: 20px auto;
+    padding: 10px;
+    box-sizing: border-box;
 }
+
 .rv-button, .iv-button {
     width: min(220px, 42%);
     min-height: 75px;
@@ -32,8 +40,29 @@ html, body {
     color: white;
     cursor: pointer;
 }
-.rv-button { background: #174a7e; }
-.iv-button { background: #198754; }
+.iv-button {
+    background: linear-gradient(135deg, #198754, #146c43);
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 3px 8px #00000020;
+    transition: all 0.2s ease;
+    box-sizing: border-box;
+}
+.iv-button:hover {
+    background: #146c43;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 12px #00000030;
+}
+.iv-button:active {
+    transform: scale(0.97);
+}
+
 .card {
     width: 100%;
     background: white;
@@ -1132,5 +1161,21 @@ button { cursor: pointer; }
     
     #stationeryDemandPage button {
         display: none !important;
+    }
+}
+@media screen and (max-width: 600px) {
+    .home {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        width: 100%;
+        padding: 10px;
+    }
+    
+    .home .iv-button {
+        width: 100%;
+        min-width: 0;
+        font-size: 14px;
+        padding: 12px 5px;
+        white-space: normal;
     }
 }

@@ -84,7 +84,7 @@ onAuthStateChanged(auth, async user => {
     if (user) {
 
         document.getElementById("loginArea").style.display = "none";
-        document.getElementById("home").style.display = "flex";
+        document.getElementById("home").style.display = "grid";
 
         await loadVouchers();
         await loadIVVouchers();
@@ -190,29 +190,30 @@ window.openIV = function() {
 // BACK HOME
 window.goHome = function() {
 
-    document.getElementById("home").style.display = "flex";
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
-    document.getElementById("sscdArea").style.display = "none";
-document.getElementById("sscdPrintArea").style.display = "none";
-document.getElementById("monthlyTasksPage").style.display = "none";window.openMonthlyTasks = function() {
-    
-    document.getElementById("home").style.display = "none";
-    
+    document.getElementById("home").style.display = "grid";
     document.getElementById("formArea").style.display = "none";
     document.getElementById("ivFormArea").style.display = "none";
     document.getElementById("previewArea").style.display = "none";
     document.getElementById("ivPreviewArea").style.display = "none";
     document.getElementById("sscdArea").style.display = "none";
     document.getElementById("sscdPrintArea").style.display = "none";
-    
-    document.getElementById("monthlyTasksPage").style.display = "block";
-};
+    document.getElementById("monthlyTasksPage").style.display = "none";
 
     editingId = null;
     ivEditingId = null;
+};
+window.openMonthlyTasks = function() {
+
+    document.getElementById("home").style.display = "none";
+
+    document.getElementById("formArea").style.display = "none";
+    document.getElementById("ivFormArea").style.display = "none";
+    document.getElementById("previewArea").style.display = "none";
+    document.getElementById("ivPreviewArea").style.display = "none";
+    document.getElementById("sscdArea").style.display = "none";
+    document.getElementById("sscdPrintArea").style.display = "none";
+
+    document.getElementById("monthlyTasksPage").style.display = "block";
 };
 // ================= RV FUNCTIONS =================
 // ADD RV ITEM

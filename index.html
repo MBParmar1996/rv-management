@@ -31,25 +31,13 @@
     </div>
     <!-- HOME -->
     <div class="home" id="home">
-    <button class="rv-button" onclick="openRV()">RV</button>
-    <button class="iv-button" onclick="openIV()">IV</button>
-    
-    <button class="iv-button"
-onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pdf', '_blank')">Camp Ledger</button>
-    <button class="iv-button" style="background:#7952a3"
-        onclick="openSSCD()">
-    SSCD
-</button>
-<button class="iv-button" style="background:#198754"
-    onclick="openMonthlyTasks()">
-    Task List Monthly
-</button>
-<button class="iv-button" style="background:#2563eb"
-    onclick="openStationery()">
-    Stationery 
-</button>
-   
-</div>
+        <button class="iv-button" onclick="openRV()">RV</button>
+        <button class="iv-button" onclick="openIV()">IV</button>
+        <button class="iv-button"onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pdf', '_blank')">Camp Ledger</button>
+        <button class="iv-button" onclick="openSSCD()">SSCD</button>
+        <button class="iv-button" onclick="openMonthlyTasks()">Task List Monthly</button>
+        <button class="iv-button" onclick="openStationery()">Stationery </button>
+    </div>
     <!-- =RV MODULE = -->
     <div id="formArea">
 
@@ -240,12 +228,14 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
             <button onclick="backToIVForm()">Back</button>
         </div>
     </div>
+    
+    
+    
     <!-- SSCD MODULE -->
     <div id="sscdArea">
 
-        <div class="card">
+         <div class="card">
             <h2>SSCD FUND MANAGEMENT</h2>
-            <button class="action-button secondary-button"onclick="goHome()">Back to Home</button>
         </div>
 
     <!-- FUND RECEIVED -->
@@ -280,9 +270,8 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
 
    <!-- EXPENDITURE -->
 
-<div class="card">
-    <h2>Expenditure</h2>
-
+        <div class="card">
+            <h2>Expenditure</h2>
             <label>Date of Activity (DD/MM/YYYY)</label>
             <input type="text" id="sscdExpDate"placeholder="DD/MM/YYYY" maxlength="10">
             <label>Name of Activity</label>
@@ -314,34 +303,35 @@ onclick="window.open('https://mbparmar1996.github.io/rv-management/NCC_Ledger.pd
             </div>
         </div>
 
-    <!-- BALANCE -->
+         <!-- BALANCE -->
 
-    <div class="card">
-        <h2>Fund Balance</h2>
-        <div class="sscd-summary">
-            <div>
-                <strong>Total Fund Received</strong>
-                <strong id="sscdTotalFund">₹0.00</strong>
-            </div>
-
-            <div>
-                <strong>Total Expenditure</strong>
-                <strong id="sscdTotalExp">₹0.00</strong>
-            </div>
-
+        <div class="card">
+            <h2>Fund Balance</h2>
+            <div class="sscd-summary">
+                <div>
+                    <strong>Total Fund Received</strong>
+                    <strong id="sscdTotalFund">₹0.00</strong>
+                </div>
+                <div>
+                    <strong>Total Expenditure</strong>
+                    <strong id="sscdTotalExp">₹0.00</strong>
+                </div>
             <hr>
-
-            <div>
-                <strong>Remaining Balance</strong>
-                <strong id="sscdBalance"style="color:green;font-size:20px">₹0.0</strong>
+                <div>
+                    <strong>Remaining Balance</strong>
+                    <strong id="sscdBalance"style="color:green;font-size:20px">₹0.0</strong>
+                </div>
             </div>
+            <button class="action-button"onclick="printSSCDStatement()">Print Full Statement (A4 )</button>
         </div>
-
-        <button class="action-button"onclick="printSSCDStatement()">Print Full Statement (A4 )</button>
+        <div class="card">
+           
+            <button class="action-button secondary-button"onclick="goHome()">Back to Home</button>
+        </div>
+        
     </div>
-
-</div>
     
+   
    
     <!-- SSCD PRINT STATEMENT -->
     <div id="sscdPrintArea">
