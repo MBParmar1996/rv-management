@@ -1226,3 +1226,44 @@ button { cursor: pointer; }
         white-space: normal;
     }
 }
+
+
+
+
+/*ANO*/
+
+.ano-button-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+.ano-button-grid button {
+    width: 100%;
+    min-height: 65px;
+    font-size: 16px;
+    border-radius: 12px;
+}
+@media(max-width: 600px) {
+    .ano-button-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+.ano-result-card {
+    margin-top: 20px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #dbe3ef;
+    border-radius: 14px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    line-height: 1.7;
+}
+.ano-result-card h3 {
+    color: #1e3a5f;
+}
+.ano-result-card h4 {
+    color: #2563eb;
+}
+.ano-result-card p {
+    font-size: 16px;
+    color: #334155;
+}

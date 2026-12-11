@@ -8,8 +8,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="container">
-
+    
+<div class="container">
     <!-- LOGIN -->
     <div id="loginArea">
         <div class="card">
@@ -37,7 +37,62 @@
         <button class="iv-button" onclick="openSSCD()">SSCD</button>
         <button class="iv-button" onclick="openMonthlyTasks()">Task List Monthly</button>
         <button class="iv-button" onclick="openStationery()">Stationery </button>
+        <button class="iv-button" onclick="openANOModule()"> ANO MANAGEMENT</button>
     </div>
+    <!-- ANO MODULE -->
+    <div id="anoModule" style="display:none;">
+
+        <div class="card">
+            <h2>ANO MANAGEMENT</h2>
+            <button class="iv-button" onclick="goHome()">Back to Home</button>
+        </div>
+        <div class="card">
+            
+            <div class="ano-button-grid">
+                <button class="iv-button">Button 1</button>
+                <button class="iv-button" onclick="openANOPromotion()">ANO PROMOTION CALCULATOR</button>
+                <button class="iv-button">Button 3</button>
+                <button class="iv-button">Button 4</button>
+                <button class="iv-button">Button 5</button>
+                <button class="iv-button">Button 6</button>
+            </div>
+            
+            <div id="anoPromotionPage" style="display:none;">
+                <h2>ANO PROMOTION CALCULATOR</h2>
+                <div class="card">
+                <label>Commission Date</label>
+                <input type="date" id="anoCommissionDate">
+                <label>Wing</label>
+                
+                <select id="anoWing">
+                    <option value="">Select Wing</option>
+                    <option value="JD/JW">JD / JW</option>
+                    <option value="SD/SW">SD / SW</option>
+                </select>
+
+                <label>Current Rank</label>
+                <select id="anoCurrentRank">
+                    <option value="">Select Rank</option>
+                    <option value="SO">S/O</option>
+                    <option value="FO">F/O</option>
+                    <option value="LT">Lt</option>
+                    <option value="CAPT">Capt</option>
+                </select>
+
+                <button class="iv-button" onclick="calculateANOPromotion()">Calculate Promotion</button>
+                <div id="anoPromotionResult"></div>
+
+                </div>
+                <button class="iv-button" onclick="backToANOMenu()">Back</button>
+            </div>
+            
+        </div>
+    </div>
+
+
+
+
+
     <!-- =RV MODULE = -->
     <div id="formArea">
 
@@ -228,9 +283,6 @@
             <button onclick="backToIVForm()">Back</button>
         </div>
     </div>
-    
-    
-    
     <!-- SSCD MODULE -->
     <div id="sscdArea">
 
@@ -330,9 +382,6 @@
         </div>
         
     </div>
-    
-   
-   
     <!-- SSCD PRINT STATEMENT -->
     <div id="sscdPrintArea">
     <div class="paper">
@@ -392,8 +441,8 @@
     </div>
     </div>
 </div>
-
-        <script type="module" src="script.js"></script>
+        
+    <script type="module" src="script.js"></script>
         
     <div id="monthlyTasksPage" style="display:none;">
         <h3>Task Summary</h3>
@@ -416,14 +465,12 @@
         <button onclick="saveMonthlyTask()">Save Task</button>
         <hr>
     </div>
-
     <div id="stationeryMenu" style="display:none;">
         <h2>Stationery Management</h2>
         <button class="iv-button" onclick="openStationeryChecklist()">Stationery Checklist</button>
         <button class="iv-button" onclick="openStationeryDemand()">Stationery Demand Sheet</button>
         <button class="action-button secondary-button back-button"onclick="backToHome()">Back to Home</button>
     </div>
-    
     <div id="stationeryPage" style="display:none;">
         <h2>Stationery Management</h2>
         <div id="stationerySummary"></div>

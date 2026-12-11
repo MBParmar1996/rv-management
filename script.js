@@ -200,6 +200,7 @@ window.goHome = function() {
     document.getElementById("monthlyTasksPage").style.display = "none";
     document.getElementById("stationeryPage").style.display = "none";
     document.getElementById("stationeryMenu").style.display = "none";
+    document.getElementById("anoModule").style.display = "none";
     editingId = null;
     ivEditingId = null;
 };
@@ -1977,4 +1978,155 @@ window.addStationeryTask = async function() {
     } catch (error) {
         alert("Error saving task: " + error.message);
     }
+};
+
+
+
+
+// OPEN ANO MODULE
+window.openANOModule = function() {
+
+    goHome();
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("anoModule").style.display = "block";
+    document.getElementById("anoPromotionPage").style.display = "none";
+
+    document.querySelector("#anoModule .ano-button-grid").style.display = "grid";
+
+};
+// OPEN PROMOTION CALCULATOR
+window.openANOPromotion = function() {
+
+    document.querySelector("#anoModule .ano-button-grid").style.display = "none";
+
+    document.getElementById("anoPromotionPage").style.display = "block";
+
+};
+// BACK TO ANO MENU
+window.backToANOMenu = function() {
+
+    document.getElementById("anoPromotionPage").style.display = "none";
+
+    document.querySelector("#anoModule .ano-button-grid").style.display = "grid";
+
+};
+window.calculateANOPromotion = function() {
+
+    const commissionDate = document.getElementById("anoCommissionDate").value;
+    const wing = document.getElementById("anoWing").value;
+    const rank = document.getElementById("anoCurrentRank").value;
+    const result = document.getElementById("anoPromotionResult");
+
+    if (!commissionDate || !wing || !rank) {
+        alert("Please enter all details.");
+        return;
+    }
+
+    if (
+        (wing === "JD/JW" && !["SO", "FO"].includes(rank)) ||
+        (wing === "SD/SW" && !["LT", "CAPT"].includes(rank))
+    ) {
+        alert("Please select a rank matching the selected wing.");
+        return;
+    }
+
+    const start = new Date(commissionDate + "T00:00:00");
+
+    function addYears(date, years) {
+        const d = new Date(date);
+        const month = d.getMonth();
+        d.setDate(1);
+        d.setFullYear(d.getFullYear() + years);
+        d.setMonth(month);
+        const lastDay = new Date(d.getFullYear(), month + 1, 0).getDate();
+        d.setDate(Math.min(new Date(date).getDate(), lastDay));
+        return d;
+    }
+
+    function formatDate(date) {
+        return date.toLocaleDateString("en-GB");
+    }
+
+    function getRemaining(date) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (date <= today) return "Eligibility date reached";
+
+        let years = date.getFullYear() - today.getFullYear();
+        let months = date.getMonth() - today.getMonth();
+        let days = date.getDate() - today.getDate();
+
+        if (days < 0) {
+            months--;
+            days += new Date(
+                today.getFullYear(),
+                today.getMonth() + 1,
+                0
+            ).getDate();
+        }
+
+        if (months < 0) {
+            years--;
+            months += 12;
+        }
+
+        return `${years} Years, ${months} Months, ${days} Days remaining`;
+    }
+
+    const firstPromotion = addYears(start, 8);
+    const secondPromotion = addYears(start, 15);
+
+    const firstRank = wing === "JD/JW" ? "F/O" : "Capt";
+    const secondRank = wing === "JD/JW" ? "C/O" : "Major";
+
+    let completedYears = 0;
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    while (addYears(start, completedYears + 1) <= today) {
+        completedYears++;
+    }
+
+    let nextPromotion = "";
+
+    if (rank === "SO" || rank === "LT") {
+        nextPromotion = firstRank;
+    } else {
+        nextPromotion = secondRank;
+    }
+
+    const nextDate = (rank === "SO" || rank === "LT")
+        ? firstPromotion
+        : secondPromotion;
+
+    result.innerHTML = `
+        <div class="ano-result-card">
+            <h3>Promotion Calculation</h3>
+
+            <p><strong>Commission Date:</strong> ${formatDate(start)}</p>
+
+            <p><strong>Completed Service:</strong> ${completedYears} Years</p>
+
+            <hr>
+
+            <h4>8 Years Promotion</h4>
+            <p>${wing === "JD/JW" ? "S/O → F/O" : "Lt → Capt"}</p>
+            <p><strong>Eligibility Date:</strong> ${formatDate(firstPromotion)}</p>
+
+            <hr>
+
+            <h4>15 Years Promotion</h4>
+            <p>${wing === "JD/JW" ? "F/O → C/O" : "Capt → Major"}</p>
+            <p><strong>Eligibility Date:</strong> ${formatDate(secondPromotion)}</p>
+
+            <hr>
+
+            <h4>Next Promotion</h4>
+            <p><strong>Rank:</strong> ${nextPromotion}</p>
+            <p><strong>Date:</strong> ${formatDate(nextDate)}</p>
+            <p><strong>Time:</strong> ${getRemaining(nextDate)}</p>
+        </div>
+    `;
 };
