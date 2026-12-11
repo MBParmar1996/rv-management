@@ -1268,7 +1268,7 @@ window.openStationery = function() {
     document.getElementById("monthlyTasksPage").style.display = "none";
     
     document.getElementById("stationeryPage").style.display = "none";
-    document.getElementById("stationeryMenu").style.display = "block";
+    document.getElementById("stationeryMenu").style.display = "grid";
 };
 
 
@@ -1299,7 +1299,7 @@ window.openStationeryOrder = function() {
 window.backToStationeryMenu = function() {
 
     document.getElementById("stationeryPage").style.display = "none";
-    document.getElementById("stationeryMenu").style.display = "block";
+    document.getElementById("stationeryMenu").style.display = "grid";
 
 };
 window.backToHome = function() {
