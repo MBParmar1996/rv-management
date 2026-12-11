@@ -54,11 +54,7 @@ html, body {
     transition: all 0.2s ease;
     box-sizing: border-box;
 }
-.iv-button:hover {
-    background: #146c43;
-    transform: translateY(-2px);
-    box-shadow: 0 5px 12px #00000030;
-}
+
 .iv-button:active {
     transform: scale(0.97);
 }
