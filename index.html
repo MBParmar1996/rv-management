@@ -396,72 +396,38 @@
         <script type="module" src="script.js"></script>
         
     <div id="monthlyTasksPage" style="display:none;">
+        <h3>Task Summary</h3>
+        <p>Completed: <span id="completedCount">0</span></p>
+        <p>Pending: <span id="pendingCount">0</span></p>
+        <h3>Task History</h3>
 
-
- <h3>Task Summary</h3>
-
-    <p>Completed: <span id="completedCount">0</span></p>
-    <p>Pending: <span id="pendingCount">0</span></p>
-
-    <h3>Task History</h3>
-
-    <div id="monthlyTasksHistory"></div>
-    
-
-    <button onclick="goHome()">Back</button>
-
-    <hr>
-
-    <label>Name of Task</label>
-    <input type="text" id="taskName" placeholder="Enter task name">
-
-    <br><br>
-
-    <label>Details</label>
-    <textarea id="taskDetails" placeholder="Enter details"></textarea>
-
-    <br><br>
-
-    <label>Time to Complete</label>
-    <input type="text" id="taskTime" placeholder="e.g. 2 days">
-
-    <br><br>
-
-    <button onclick="saveMonthlyTask()">Save Task</button>
-
-    <hr>
-
-   
-
-</div>
+        <div id="monthlyTasksHistory"></div>
+        <button onclick="goHome()">Back</button>
+        <hr>
+        <label>Name of Task</label>
+        <input type="text" id="taskName" placeholder="Enter task name">
+        <br><br>
+        <label>Details</label>
+        <textarea id="taskDetails" placeholder="Enter details"></textarea>
+        <br><br>
+        <label>Time to Complete</label>
+        <input type="text" id="taskTime" placeholder="e.g. 2 days">
+        <br><br>
+        <button onclick="saveMonthlyTask()">Save Task</button>
+        <hr>
+    </div>
 
     <div id="stationeryMenu" style="display:none;">
-    
-    <button class="iv-button" onclick="backToHome()">
-    ← Back to Home
-    </button>
-
-    <h2>Stationery Management</h2>
-
-    <button class="iv-button" onclick="openStationeryChecklist()">
-        Stationery Checklist
-    </button>
-    <button class="iv-button" onclick="openStationeryDemand()">
-        Stationery Demand Sheet
-    </button>
-
-    <button class="iv-button" onclick="openStationeryOrder()">
-        Stationary Order
-    </button>
-
-</div>
-    <div id="stationeryPage" style="display:none;">
-
         <h2>Stationery Management</h2>
-
+        <button class="iv-button" onclick="openStationeryChecklist()">Stationery Checklist</button>
+        <button class="iv-button" onclick="openStationeryDemand()">Stationery Demand Sheet</button>
+        <button class="iv-button" onclick="backToHome()">← Back to Home</button>
+    </div>
+    
+    <div id="stationeryPage" style="display:none;">
+        <h2>Stationery Management</h2>
         <div id="stationerySummary"></div>
         <div id="stationeryChecklist"></div>
-        
         <div class="card" id="stationeryAddForm">
             <h3>Add New Task</h3>
             <label>Task Name</label>
@@ -473,22 +439,7 @@
         </div>
 
         <!-- STATIONERY DEMAND SHEET -->
-
         <div id="stationeryDemandPage" style="display:none;"></div>
-        <div id="stationeryOrderPage" style="display:none;">
-            <h2>STATIONARY ORDER</h2>
-            <div class="card">
-
-                <div id="stationeryOrderTable"></div>
-                <h3>Saved Orders</h3>
-
-                <div id="stationeryOrderHistory"></div>
-
-                <button class="iv-button" onclick="addStationeryOrderRow()">+ Add Row</button>
-                <button class="iv-button" onclick="saveStationeryOrder()">Save Order</button>
-                <button class="iv-button" onclick="backToStationeryMenu()">← Back</button>
-            </div>
-        </div>
         
     </div>
 

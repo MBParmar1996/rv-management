@@ -198,7 +198,8 @@ window.goHome = function() {
     document.getElementById("sscdArea").style.display = "none";
     document.getElementById("sscdPrintArea").style.display = "none";
     document.getElementById("monthlyTasksPage").style.display = "none";
-
+    document.getElementById("stationeryPage").style.display = "none";
+    document.getElementById("stationeryMenu").style.display = "none";
     editingId = null;
     ivEditingId = null;
 };
@@ -1304,7 +1305,7 @@ window.backToStationeryMenu = function() {
 window.backToHome = function() {
 
     document.getElementById("stationeryMenu").style.display = "none";
-    document.getElementById("home").style.display = "flex";
+    document.getElementById("home").style.display = "grid";
 
 };
 
