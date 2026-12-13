@@ -10,6 +10,7 @@
 <body>
     
 <div class="container">
+    
     <!-- LOGIN -->
     <div id="loginArea">
         <div class="card">
@@ -29,6 +30,7 @@
             <p id="loginMessage"></p>
         </div>
     </div>
+    
     <!-- HOME -->
     <div class="home" id="home">
         <button class="iv-button" onclick="openRV()">RV</button>
@@ -37,8 +39,10 @@
         <button class="iv-button" onclick="openSSCD()">SSCD</button>
         <button class="iv-button" onclick="openMonthlyTasks()">Task List Monthly</button>
         <button class="iv-button" onclick="openStationery()">Stationery </button>
-        <button class="iv-button" onclick="openANOModule()"> ANO MANAGEMENT</button>
+        <button class="iv-button" onclick="openANOModule()">ANO MANAGEMENT</button>
+        <button class="iv-button" onclick="openCampModule()">CAMP</button>
     </div>
+    
     <!-- ANO MODULE -->
     <div id="anoModule" style="display:none;">
 
@@ -58,6 +62,7 @@
             </div>
             
             <div id="anoPromotionPage" style="display:none;">
+                
                 <h2>ANO PROMOTION CALCULATOR</h2>
                 <div class="card">
                 <label>Commission Date</label>
@@ -82,16 +87,13 @@
                 <button class="iv-button" onclick="calculateANOPromotion()">Calculate Promotion</button>
                 <div id="anoPromotionResult"></div>
 
-                </div>
+                </di.v>
                 <button class="iv-button" onclick="backToANOMenu()">Back</button>
             </div>
             
         </div>
+        </div>
     </div>
-
-
-
-
 
     <!-- =RV MODULE = -->
     <div id="formArea">
@@ -136,6 +138,7 @@
             <div id="historyList"></div>
         </div>
     </div>
+    
     <!-- RV PREVIEW -->
     <div id="previewArea">
 
@@ -187,6 +190,7 @@
             <button onclick="backToForm()">Back</button>
         </div>
     </div>
+    
     <!-- ==IV MODULE ===== -->
     <div id="ivFormArea">
 
@@ -232,6 +236,7 @@
         </div>
 
     </div>
+    
     <!-- IV PREVIEW -->
     <div id="ivPreviewArea">
 
@@ -283,6 +288,7 @@
             <button onclick="backToIVForm()">Back</button>
         </div>
     </div>
+    
     <!-- SSCD MODULE -->
     <div id="sscdArea">
 
@@ -382,6 +388,7 @@
         </div>
         
     </div>
+    
     <!-- SSCD PRINT STATEMENT -->
     <div id="sscdPrintArea">
     <div class="paper">
@@ -440,8 +447,50 @@
 
     </div>
     </div>
-</div>
-        
+
+    <!-- Camp MODULE -->
+    <div id="campModule" style="display:none;">
+        <h2>CAMP MANAGEMENT</h2>
+        <div class="camp-grid">
+            <button class="iv-button" onclick="openCampDocuments()">DOCUMENTS LIST</button>
+            <button class="iv-button">CAMP 2</button>
+            <button class="iv-button">CAMP 3</button>
+            <button class="iv-button">CAMP 4</button>
+            <button class="iv-button">CAMP 5</button>
+            <button class="iv-button">CAMP 6</button>
+            <button class="iv-button">CAMP 7</button>
+            <button class="iv-button">CAMP 8</button>
+        </div>
+        <button class="iv-button" onclick="goHome()">BACK TO HOME</button>
+    </div>
+    
+    <div id="campDocuments" style="display:none;">
+        <h2>DOCUMENTS LIST</h2>
+
+        <div class="camp-document-table-wrap">
+            <table class="camp-document-table">
+            <thead>
+            <tr>
+                <th>Sr No.</th>
+                <th>Name of Documents</th>
+                <th>Branch</th>
+                <th>Details</th>
+                <th>Checklist</th>
+            </tr>
+            </thead>
+            <tbody id="campDocumentList"></tbody>
+            </table>
+        </div>
+         <div class="camp-document-row">
+            <input type="text" id="docName" placeholder="Name of Document">
+            <input type="text" id="docBranch" placeholder="Branch">
+            <input type="text" id="docDetails" placeholder="Details">
+            <button class="action-button secondary-button back-button"onclick="submitCampDocument()">SUBMIT</button>
+        </div>
+        <button class="action-button secondary-button back-button"onclick="backToCamp()">← Back</button>
+    </div>
+    
+    
     <script type="module" src="script.js"></script>
         
     <div id="monthlyTasksPage" style="display:none;">
@@ -490,5 +539,6 @@
         
     </div>
 
+</div>
 </body>
 </html>

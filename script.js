@@ -186,7 +186,6 @@ window.openIV = function() {
     renderIVHistory();
 };
 
-
 // BACK HOME
 window.goHome = function() {
 
@@ -201,6 +200,8 @@ window.goHome = function() {
     document.getElementById("stationeryPage").style.display = "none";
     document.getElementById("stationeryMenu").style.display = "none";
     document.getElementById("anoModule").style.display = "none";
+    document.getElementById("campModule").style.display = "none";
+    document.getElementById("campDocuments").style.display = "none";
     editingId = null;
     ivEditingId = null;
 };
@@ -2129,4 +2130,66 @@ window.calculateANOPromotion = function() {
             <p><strong>Time:</strong> ${getRemaining(nextDate)}</p>
         </div>
     `;
+};
+
+//CAMP
+window.openCampModule = function() {
+
+    document.getElementById("home").style.display = "none";
+    document.getElementById("campModule").style.display = "block";
+
+};
+window.openCampDocuments = function() {
+
+    document.getElementById("campModule").style.display = "none";
+    document.getElementById("campDocuments").style.display = "block";
+
+}; 
+window.backToCamp = function() {
+
+    document.getElementById("campDocuments").style.display = "none";
+    document.getElementById("campModule").style.display = "block";
+
+};
+window.submitCampDocument = function() {
+
+    const name = document.getElementById("docName").value;
+    const branch = document.getElementById("docBranch").value;
+    const details = document.getElementById("docDetails").value;
+
+    if (!name || !branch || !details) {
+        alert("Please fill all fields");
+        return;
+    }
+    const tbody = document.getElementById("campDocumentList");
+    const row = tbody.insertRow();
+    const srNo = tbody.rows.length;
+
+    row.innerHTML = `
+        <td>${srNo}</td>
+        <td>${name}</td>
+        <td>${branch}</td>
+        <td>${details}</td>
+        <td>
+            <label>
+                <input type="checkbox" onchange="updateCampStatus(this)">
+                <span>Pending</span>
+            </label>
+        </td>
+    `;
+    document.getElementById("docName").value = "";
+    document.getElementById("docBranch").value = "";
+    document.getElementById("docDetails").value = "";
+
+};
+window.updateCampStatus = function(checkbox) {
+
+    const status = checkbox.parentElement.querySelector("span");
+
+    if (checkbox.checked) {
+    status.textContent = "Complete";
+} else {
+    status.textContent = "Pending";
+}
+
 };
