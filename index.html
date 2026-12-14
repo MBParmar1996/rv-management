@@ -41,6 +41,7 @@
         <button class="iv-button" onclick="openStationery()">Stationery </button>
         <button class="iv-button" onclick="openANOModule()">ANO MANAGEMENT</button>
         <button class="iv-button" onclick="openCampModule()">CAMP</button>
+        <button class="iv-button" onclick="openTreasuryModule()">TREASURY BILL</button>
     </div>
     
     <!-- ANO MODULE -->
@@ -491,6 +492,35 @@
         <button class="action-button secondary-button back-button"onclick="backToCamp()">← Back</button>
     </div>
     
+    
+    <!-- TREASURY BILL MANAGEMENT -->
+    <div id="treasuryModule" style="display:none;">
+        <h2>TREASURY BILL MANAGEMENT</h2>
+        
+        <div class="camp-document-table-wrap">
+        <table class="camp-document-table">
+            <thead>
+                <tr>
+                    <th>Sr. No.</th>
+                    <th>Bill Type</th>
+                    <th>Details</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody id="treasuryBillList"></tbody>
+        </table>
+        </div>
+
+        <div class="camp-document-row">
+            <input type="text"id="billType"placeholder="Bill Type">
+            <input type="text"id="billDetails"placeholder="Details">
+            <button class="action-button secondary-button back-button"onclick="submitTreasuryBill()">SUBMIT</button>
+        </div>
+
+        <button class="action-button secondary-button back-button"onclick="goHome()">← Back to Home</button>
+    </div>
+
     
     <script type="module" src="script.js"></script>
         

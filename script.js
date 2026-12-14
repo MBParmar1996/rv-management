@@ -37,6 +37,7 @@ const db = getFirestore(app);
 const voucherCollection = collection(db, "rv_vouchers");
 const ivCollection = collection(db, "iv_vouchers");
 const campDocumentCollection = collection(db, "camp_documents");
+const treasuryBillCollection =collection(db, "treasury_bills");
 
 // SSCD COLLECTIONS
 const sscdFundCollection = collection(db, "sscd_funds");
@@ -188,6 +189,7 @@ window.openIV = function() {
 };
 
 // BACK HOME
+
 window.goHome = function() {
 
     document.getElementById("home").style.display = "grid";
@@ -203,9 +205,12 @@ window.goHome = function() {
     document.getElementById("anoModule").style.display = "none";
     document.getElementById("campModule").style.display = "none";
     document.getElementById("campDocuments").style.display = "none";
+    document.getElementById("treasuryModule").style.display = "none";
+
     editingId = null;
     ivEditingId = null;
 };
+
 window.openMonthlyTasks = function() {
 
     document.getElementById("home").style.display = "none";
@@ -2312,3 +2317,171 @@ window.updateCampDocumentStatus = async function(id, status) {
         alert("Unable to update checklist");
     }
 };
+
+//Treasury 
+window.openTreasuryModule = function() {
+
+    document.getElementById("home").style.display = "none";
+
+    document.getElementById("treasuryModule").style.display = "block";
+
+    loadTreasuryBills();
+
+};
+window.submitTreasuryBill = async function() {
+
+    const billType = document.getElementById("billType").value.trim();
+    const details = document.getElementById("billDetails").value.trim();
+
+    if (!billType || !details) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    try {
+        await addDoc(treasuryBillCollection, {
+            billType: billType,
+            details: details,
+            status: false,
+            createdAt: new Date()
+        });
+
+        document.getElementById("billType").value = "";
+        document.getElementById("billDetails").value = "";
+
+        alert("Bill saved successfully");
+
+        loadTreasuryBills();
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to save bill");
+    }
+
+};
+window.loadTreasuryBills = async function() {
+
+    const tbody = document.getElementById("treasuryBillList");
+    tbody.innerHTML = "";
+
+    try {
+
+        const snapshot = await getDocs(treasuryBillCollection);
+
+        const bills = snapshot.docs.sort((a, b) =>
+            a.data().createdAt.toMillis() -
+            b.data().createdAt.toMillis()
+        );
+
+        let srNo = 1;
+
+        bills.forEach((billSnap) => {
+
+            const data = billSnap.data();
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${srNo++}</td>
+                <td>${data.billType}</td>
+                <td>${data.details}</td>
+                <td>
+                    <input type="checkbox"
+                    ${data.status ? "checked" : ""}
+                    onchange="updateTreasuryStatus('${billSnap.id}', this.checked)">
+                    ${data.status ? "Complete" : "Pending"}
+                </td>
+            `;
+
+            row.innerHTML += `
+                <td style="white-space:nowrap;">
+                    <button onclick="editTreasuryBill('${billSnap.id}')">Edit</button>
+                    <button onclick="deleteTreasuryBill('${billSnap.id}')">Delete</button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+
+        });
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to load bills: " + error.message);
+    }
+
+};
+window.updateTreasuryStatus = async function(id, status) {
+
+    try {
+
+        await updateDoc(doc(db, "treasury_bills", id), {
+            status: status
+        });
+
+        loadTreasuryBills();
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to update status");
+    }
+
+};
+window.editTreasuryBill = async function(id) {
+
+    const ref = doc(db, "treasury_bills", id);
+    const snapshot = await getDoc(ref);
+
+    if (!snapshot.exists()) return;
+
+    const data = snapshot.data();
+
+    const billType = prompt("Bill Type", data.billType);
+    if (billType === null) return;
+
+    const details = prompt("Details", data.details);
+    if (details === null) return;
+
+    if (!billType.trim() || !details.trim()) {
+        alert("Fields cannot be empty");
+        return;
+    }
+
+    try {
+
+        await updateDoc(ref, {
+            billType: billType.trim(),
+            details: details.trim()
+        });
+
+        alert("Bill updated successfully");
+        loadTreasuryBills();
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to update bill");
+    }
+
+};
+window.deleteTreasuryBill = async function(id) {
+
+    if (!confirm("Are you sure you want to delete this bill?")) {
+        return;
+    }
+
+    try {
+
+        await deleteDoc(doc(db, "treasury_bills", id));
+
+        alert("Bill deleted successfully");
+        loadTreasuryBills();
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to delete bill");
+    }
+
+};
+
+
+
+
