@@ -36,6 +36,7 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 const voucherCollection = collection(db, "rv_vouchers");
 const ivCollection = collection(db, "iv_vouchers");
+const campDocumentCollection = collection(db, "camp_documents");
 
 // SSCD COLLECTIONS
 const sscdFundCollection = collection(db, "sscd_funds");
@@ -1284,9 +1285,6 @@ window.openStationeryChecklist = function() {
 window.openStationeryDemand = function() {
     window.open("Stationery_Demand_Sheet.pdf", "_blank");
 };
-
-
-
 window.openStationeryOrder = function() {
     document.getElementById("stationeryMenu").style.display = "none";
     document.getElementById("stationeryOrderPage").style.display = "block";
@@ -1295,9 +1293,6 @@ window.openStationeryOrder = function() {
 
     addStationeryOrderRow();
 };
-
-
-
 window.backToStationeryMenu = function() {
 
     document.getElementById("stationeryPage").style.display = "none";
@@ -1310,17 +1305,12 @@ window.backToHome = function() {
     document.getElementById("home").style.display = "grid";
 
 };
-
 let monthlyTaskEditingId = null;
-
 const monthlyTasksCollection = collection(db, "monthly_tasks");
 const stationeryCollection = doc(db, "stationery", "office_checklist");
 const stationeryOrdersCollection = collection(db, "stationery_orders");
 let stationeryOrdersData = [];
 let stationeryOrderEditingId = null;
-
-
-
 
 // Paste the new function here
 window.addStationeryOrderRow = function() {
@@ -1395,8 +1385,6 @@ window.updateStationeryOrderField = function(index, field, value) {
 
     renderStationeryOrders();
 };
-
-
 window.deleteStationeryOrderRow = function(index) {
 
     if (confirm("Delete this row?")) {
@@ -1485,7 +1473,6 @@ window.loadStationeryOrders = async function() {
         alert("Error loading orders: " + error.message);
     }
 };
-
 window.saveMonthlyTask = async function() {
 
     const name = document.getElementById("taskName").value.trim();
@@ -1540,10 +1527,7 @@ window.saveMonthlyTask = async function() {
         alert("Save failed: " + error.message);
     }
 };
-
 // LOAD MONTHLY TASK HISTORY
-
-
 window.loadMonthlyTasks = async function() {
 
     const history = document.getElementById("monthlyTasksHistory");
@@ -1696,8 +1680,6 @@ const tasks = snapshot.docs.sort((a, b) =>
 
     }
 };
-
-
 window.editMonthlyTask = function(id, name, details, time) {
 
     monthlyTaskEditingId = id;
@@ -1711,8 +1693,6 @@ window.editMonthlyTask = function(id, name, details, time) {
         block: "center"
     });
 };
-
-
 window.deleteMonthlyTask = async function(id) {
 
     if (!confirm("Are you sure you want to delete this task?")) {
@@ -1921,8 +1901,6 @@ window.editStationery = async function(index) {
 
     renderStationeryTable();
 };
-
-
 window.deleteStationery = async function(index) {
 
     if (!confirm("Are you sure you want to delete this task?")) return;
@@ -1980,10 +1958,6 @@ window.addStationeryTask = async function() {
         alert("Error saving task: " + error.message);
     }
 };
-
-
-
-
 // OPEN ANO MODULE
 window.openANOModule = function() {
 
@@ -2144,7 +2118,9 @@ window.openCampDocuments = function() {
     document.getElementById("campModule").style.display = "none";
     document.getElementById("campDocuments").style.display = "block";
 
-}; 
+    loadCampDocuments();
+
+};
 window.backToCamp = function() {
 
     document.getElementById("campDocuments").style.display = "none";
@@ -2192,4 +2168,88 @@ window.updateCampStatus = function(checkbox) {
     status.textContent = "Pending";
 }
 
+};
+window.submitCampDocument = async function() {
+
+    const name = document.getElementById("docName").value.trim();
+    const branch = document.getElementById("docBranch").value.trim();
+    const details = document.getElementById("docDetails").value.trim();
+
+    if (!name || !branch || !details) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    try {
+        await addDoc(campDocumentCollection, {
+            name: name,
+            branch: branch,
+            details: details,
+            status: false,
+            createdAt: new Date()
+        });
+
+        alert("Document saved successfully");
+
+        document.getElementById("docName").value = "";
+        document.getElementById("docBranch").value = "";
+        document.getElementById("docDetails").value = "";
+
+        loadCampDocuments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Error saving document");
+    }
+};
+window.loadCampDocuments = async function() {
+
+    const tbody = document.getElementById("campDocumentList");
+    tbody.innerHTML = "";
+
+    try {
+        const snapshot = await getDocs(campDocumentCollection);
+
+        let srNo = 1;
+
+        snapshot.forEach((docSnap) => {
+
+            const data = docSnap.data();
+
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${srNo++}</td>
+                <td>${data.name}</td>
+                <td>${data.branch}</td>
+                <td>${data.details}</td>
+                <td>
+                    <input type="checkbox"
+                    ${data.status ? "checked" : ""}
+                    onchange="updateCampDocumentStatus('${docSnap.id}', this.checked)">
+                    ${data.status ? "Complete" : "Pending"}
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to load documents");
+    }
+};
+window.updateCampDocumentStatus = async function(id, status) {
+
+    try {
+        await updateDoc(doc(db, "camp_documents", id), {
+            status: status
+        });
+
+        loadCampDocuments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to update checklist");
+    }
 };

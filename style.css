@@ -1340,3 +1340,6 @@ button { cursor: pointer; }
 .camp-document-table {
     border-collapse: collapse;
 }
+.camp-document-row {
+    margin-top: 30px !important;
+}
