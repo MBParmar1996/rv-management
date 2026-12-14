@@ -1296,8 +1296,9 @@ button { cursor: pointer; }
 }
 .camp-document-table-wrap {
     width: 100%;
-    max-height: 400px;
-    overflow: auto;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
     margin-top: 15px;
     border: 1px solid #ddd;
     border-radius: 10px;
