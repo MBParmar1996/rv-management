@@ -2209,10 +2209,13 @@ window.loadCampDocuments = async function() {
 
     try {
         const snapshot = await getDocs(campDocumentCollection);
+        const documents = snapshot.docs.sort((a, b) =>
+    a.data().createdAt.toMillis() - b.data().createdAt.toMillis()
+);
 
         let srNo = 1;
 
-        snapshot.forEach((docSnap) => {
+        documents.forEach((docSnap) => {
 
             const data = docSnap.data();
 
@@ -2232,11 +2235,67 @@ window.loadCampDocuments = async function() {
             `;
 
             tbody.appendChild(row);
+            row.innerHTML += `
+                <td style="white-space:nowrap; text-align:center;">
+                <button onclick="editCampDocument('${docSnap.id}')">Edit</button>
+                <button onclick="deleteCampDocument('${docSnap.id}')">Delete</button>
+    </td>
+`;
         });
 
     } catch (error) {
         console.error(error);
         alert("Unable to load documents");
+    }
+};
+window.editCampDocument = async function(id) {
+
+    const ref = doc(db, "camp_documents", id);
+    const snapshot = await getDoc(ref);
+
+    if (!snapshot.exists()) return;
+
+    const data = snapshot.data();
+
+    const name = prompt("Name of Document", data.name);
+    if (name === null) return;
+
+    const branch = prompt("Branch", data.branch);
+    if (branch === null) return;
+
+    const details = prompt("Details", data.details);
+    if (details === null) return;
+
+    try {
+        await updateDoc(ref, {
+            name: name.trim(),
+            branch: branch.trim(),
+            details: details.trim()
+        });
+
+        alert("Document updated successfully");
+        loadCampDocuments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to update document");
+    }
+};
+window.deleteCampDocument = async function(id) {
+
+    if (!confirm("Are you sure you want to delete this document?")) {
+        return;
+    }
+
+    try {
+        await deleteDoc(doc(db, "camp_documents", id));
+
+        alert("Document deleted successfully");
+        loadCampDocuments();
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to delete document");
     }
 };
 window.updateCampDocumentStatus = async function(id, status) {
