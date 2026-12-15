@@ -154,7 +154,15 @@ button { cursor: pointer; }
     text-align: center;
     font-size: 22px;
     font-weight: bold;
+    text-decoration: underline;
     margin-bottom: 35px;
+}
+.office-name {
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 8px;
 }
 .voucher-details {
     width: 100%;
@@ -255,6 +263,7 @@ button { cursor: pointer; }
         padding: 10px 5px;
         font-size: 14px;
     }
+    
 }
 @page {
     size: A4 portrait;
@@ -1125,6 +1134,19 @@ button { cursor: pointer; }
     #stationeryDemandPage button {
         display: none !important;
     }
+    /* RV Office Name in Print */
+#previewArea.printing .rv-office-name {
+    text-align: center !important;
+    font-size: 22px !important;
+    font-weight: bold !important;
+    margin-bottom: 5px !important;
+}
+
+#previewArea.printing .rv-heading {
+    text-align: center !important;
+    font-size: 20px !important;
+    font-weight: bold !important;
+}
 }
 @media screen and (max-width: 600px) {
     .home {
@@ -1322,4 +1344,20 @@ button { cursor: pointer; }
 #itemsContainer .item-row > div:nth-child(4) button {
     width: auto;
     margin: 0;
+}
+.rv-office-name {
+    text-align: center;
+    font-size: 22px;
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+
+.rv-heading {
+    text-align: center;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: underline;
+    margin-top: 5px;
 }
