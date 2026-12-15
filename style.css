@@ -29,7 +29,6 @@ html, body {
     padding: 10px;
     box-sizing: border-box;
 }
-
 .rv-button, .iv-button {
     width: min(220px, 42%);
     min-height: 75px;
@@ -54,11 +53,9 @@ html, body {
     transition: all 0.2s ease;
     box-sizing: border-box;
 }
-
 .iv-button:active {
     transform: scale(0.97);
 }
-
 .card {
     width: 100%;
     background: white;
@@ -180,9 +177,7 @@ button { cursor: pointer; }
     text-align: left;
     font-size: 13px;
 }
-
 .voucher-table th { text-align: center; }
-
 .signature-area {
     margin-top: 90px;
     text-align: right;
@@ -291,26 +286,58 @@ button { cursor: pointer; }
     }
 
     .paper {
-        width: 210mm;
-        min-height: 297mm;
-        max-width: none;
-        margin: 0;
-        padding: 18mm;
-        box-shadow: none;
-    }
+    width: 100%;
+    min-height: 0;
+    max-width: none;
+    margin: 0;
+    padding: 5mm;
+    box-shadow: none;
+    box-sizing: border-box;
 }
+
+#previewArea .voucher-title {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+#previewArea .voucher-details {
+    margin-bottom: 12px;
+}
+
+#previewArea .voucher-details td {
+    padding: 5px 4px;
+}
+
+#previewArea .voucher-table {
+    margin-top: 8px;
+}
+
+#previewArea .voucher-table th,
+#previewArea .voucher-table td {
+    padding: 5px 4px;
+    font-size: 11px;
+}
+
+#previewArea .signature-area {
+    margin-top: 35px;
+}
+
+#previewArea .signature-area div {
+    margin-bottom: 12px;
+}
+}
+
 /* SSCD MODULE */
+
 #sscdArea, #sscdPrintArea {
     display: none;
 }
-
 .sscd-table {
     width: 100%;
     border-collapse: separate;
     border-spacing: 0 10px;
     margin-top: 12px;
 }
-
 .sscd-table th {
     background: #f1f5f9;
     color: #334155;
@@ -319,12 +346,10 @@ button { cursor: pointer; }
     font-size: 13px;
     white-space: nowrap;
 }
-
 .sscd-table tbody tr {
     background: #ffffff;
     box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
 }
-
 .sscd-table tbody td {
     border-top: 1px solid #e2e8f0;
     border-bottom: 1px solid #e2e8f0;
@@ -332,18 +357,14 @@ button { cursor: pointer; }
     font-size: 13px;
     vertical-align: middle;
 }
-
 .sscd-table tbody td:first-child {
     border-left: 1px solid #e2e8f0;
     border-radius: 10px 0 0 10px;
 }
-
 .sscd-table tbody td:last-child {
     border-right: 1px solid #e2e8f0;
     border-radius: 0 10px 10px 0;
 }
-
-
 .sscd-edit {
     background: #198754;
     color: white;
@@ -427,10 +448,6 @@ button { cursor: pointer; }
         break-inside: avoid;
     }
 }
-
-
-
-
 /* MONTHLY TASKS MODERN DESIGN */
 #monthlyTasksPage {
     width: 100%;
@@ -444,18 +461,15 @@ button { cursor: pointer; }
     box-sizing: border-box;
     box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
 }completedCount
-
 #monthlyTasksPage h2 {
     color: #1e293b;
     font-size: 25px;
     margin-bottom: 20px;
 }
-
 #monthlyTasksPage h3 {
     color: #334155;
     font-size: 18px;
 }
-
 #monthlyTasksHistory div {
     background: #ffffff;
     border: 1px solid #e2e8f0;
@@ -467,22 +481,18 @@ button { cursor: pointer; }
     line-height: 1.6;
     transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
-
 #monthlyTasksHistory div:hover {
     border-color: #cbd5e1;
     box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
 }
-
 #monthlyTasksHistory h3 {
     margin-top: 0;
     color: #1e293b;
 }
-
 #monthlyTasksHistory p {
     color: #64748b;
     font-size: 14px;
 }
-
 #monthlyTasksPage input[type="text"],
 #monthlyTasksPage textarea {
     width: 100%;
@@ -493,12 +503,10 @@ button { cursor: pointer; }
     font-size: 15px;
     background: white;
 }
-
 #monthlyTasksPage textarea {
     min-height: 90px;
     resize: vertical;
 }
-
 #monthlyTasksPage button {
     padding: 10px 17px;
     border: none;
@@ -509,19 +517,15 @@ button { cursor: pointer; }
     cursor: pointer;
     margin: 5px 4px 5px 0;
 }
-
 #monthlyTasksPage button:active {
     transform: scale(0.97);
 }
-
 #monthlyTasksHistory button:first-of-type {
     background: #2563eb;
 }
-
 #monthlyTasksHistory button:last-of-type {
     background: #dc2626;
 }
-
 #monthlyTasksHistory input[type="checkbox"] {
     width: 19px;
     height: 19px;
@@ -529,17 +533,14 @@ button { cursor: pointer; }
     vertical-align: middle;
     cursor: pointer;
 }
-
 #monthlyTasksPage #completedCount {
     color: #15803d;
     font-weight: bold;
 }
-
 #monthlyTasksPage #pendingCount {
     color: #d97706;
     font-weight: bold;
 }
-
 @media (max-width: 600px) {
     #monthlyTasksPage {
         margin: 8px auto;
@@ -555,20 +556,15 @@ button { cursor: pointer; }
     }
 }
 /* TASK SUMMARY ONE LINE */
-
-
-
 #monthlyTasksPage #completedCount,
 #monthlyTasksPage #pendingCount {
     display: inline-block;
     margin-right: 25px;
 }
-
 #monthlyTasksPage p {
     display: inline-block;
     margin-right: 15px;
 }
-
 
 /* MONTHLY TASK HISTORY TABLE */
 
@@ -636,7 +632,6 @@ button { cursor: pointer; }
     }
 }
 
-
 /* ===== RV & IV MODERN DESIGN ===== */
 
 /* Form sections */
@@ -646,7 +641,6 @@ button { cursor: pointer; }
     padding: 18px;
     border-radius: 14px;
 }
-
 /* Headings */
 #rvSection h2,
 #ivSection h2 {
@@ -655,21 +649,18 @@ button { cursor: pointer; }
     margin-bottom: 18px;
     letter-spacing: 0.4px;
 }
-
 /* RV heading */
 #rvSection h2 {
     color: #17365d;
     border-bottom: 3px solid #17365d;
     padding-bottom: 10px;
 }
-
 /* IV heading */
 #ivSection h2 {
     color: #17634b;
     border-bottom: 3px solid #17634b;
     padding-bottom: 10px;
 }
-
 /* Input fields */
 #rvSection input,
 #rvSection select,
@@ -686,7 +677,6 @@ button { cursor: pointer; }
     outline: none;
     margin-bottom: 10px;
 }
-
 /* Input focus */
 #rvSection input:focus,
 #rvSection select:focus,
@@ -695,7 +685,6 @@ button { cursor: pointer; }
     border-color: #3478bd;
     box-shadow: 0 0 0 3px rgba(52,120,189,0.12);
 }
-
 /* Buttons */
 #rvSection button,
 #ivSection button {
@@ -707,28 +696,23 @@ button { cursor: pointer; }
     cursor: pointer;
     margin: 4px;
 }
-
 /* RV buttons */
 #rvSection button {
     background: #17365d;
     color: white;
 }
-
 /* IV buttons */
 #ivSection button {
     background: #17634b;
     color: white;
 }
-
 /* Button hover */
 #rvSection button:hover {
     background: #244f80;
 }
-
 #ivSection button:hover {
     background: #21815f;
 }
-
 /* Tables */
 #rvSection table,
 #ivSection table {
@@ -738,27 +722,22 @@ button { cursor: pointer; }
     border-radius: 8px;
     overflow: hidden;
 }
-
 #rvSection th,
 #ivSection th {
     background: #e5edf7;
     color: #17365d;
     padding: 11px 8px;
 }
-
 #ivSection th {
     background: #e1f0e9;
     color: #17634b;
 }
-
 #rvSection td,
 #ivSection td {
     padding: 9px 8px;
     border-bottom: 1px solid #e5e7eb;
 }
-
 /* ===== RV FORM DESIGN ===== */
-
 #formArea .card {
     background: #ffffff;
     border: 1px solid #d9e2ef;
@@ -767,7 +746,6 @@ button { cursor: pointer; }
     padding: 22px;
     box-shadow: 0 5px 20px rgba(23, 54, 93, 0.10);
 }
-
 #formArea h2 {
     color: #17365d;
     font-size: 24px;
@@ -775,14 +753,12 @@ button { cursor: pointer; }
     padding-bottom: 12px;
     border-bottom: 2px solid #e5edf7;
 }
-
 #formArea label {
     display: block;
     color: #263b55;
     font-weight: 600;
     margin: 14px 0 7px;
 }
-
 #formArea input {
     width: 100%;
     padding: 12px;
@@ -791,14 +767,12 @@ button { cursor: pointer; }
     background: #f8fafc;
     font-size: 15px;
 }
-
 #formArea input:focus {
     border-color: #17365d;
     background: #ffffff;
     outline: none;
     box-shadow: 0 0 0 3px rgba(23,54,93,0.10);
 }
-
 #formArea button {
     border-radius: 9px;
     font-weight: 600;
@@ -806,26 +780,21 @@ button { cursor: pointer; }
     margin: 5px 3px;
     transition: 0.2s;
 }
-
 #formArea .add-button {
     background: #e6eef8;
     color: #17365d;
     border: 1px solid #17365d;
 }
-
 #formArea .action-button {
     background: #17365d;
     color: white;
     border: none;
 }
-
 #formArea .secondary-button {
     background: #64748b;
     color: white;
 }
-
 /* ===== IV FORM DESIGN ===== */
-
 #ivFormArea .card {
     background: #ffffff;
     border: 1px solid #d9e9e1;
@@ -834,7 +803,6 @@ button { cursor: pointer; }
     padding: 22px;
     box-shadow: 0 5px 20px rgba(23, 99, 75, 0.10);
 }
-
 #ivFormArea h2 {
     color: #17634b;
     font-size: 24px;
@@ -842,14 +810,12 @@ button { cursor: pointer; }
     padding-bottom: 12px;
     border-bottom: 2px solid #e1f0e9;
 }
-
 #ivFormArea label {
     display: block;
     color: #245344;
     font-weight: 600;
     margin: 14px 0 7px;
 }
-
 #ivFormArea input {
     width: 100%;
     padding: 12px;
@@ -858,14 +824,12 @@ button { cursor: pointer; }
     background: #f7fbf8;
     font-size: 15px;
 }
-
 #ivFormArea input:focus {
     border-color: #17634b;
     background: #ffffff;
     outline: none;
     box-shadow: 0 0 0 3px rgba(23,99,75,0.10);
 }
-
 #ivFormArea button {
     border-radius: 9px;
     font-weight: 600;
@@ -873,26 +837,21 @@ button { cursor: pointer; }
     margin: 5px 3px;
     transition: 0.2s;
 }
-
 #ivFormArea .add-button {
     background: #e1f0e9;
     color: #17634b;
     border: 1px solid #17634b;
 }
-
 #ivFormArea .action-button {
     background: #17634b;
     color: white;
     border: none;
 }
-
 #ivFormArea .secondary-button {
     background: #64748b;
     color: white;
 }
-
 /* RV and IV Add/Delete buttons in one line */
-
 #formArea .add-button,
 #ivFormArea .add-button {
     display: inline-flex;
@@ -903,41 +862,37 @@ button { cursor: pointer; }
     margin: 5px 4px;
     vertical-align: middle;
 }
-
 /* Keep item rows and their buttons aligned */
-#itemsContainer > div,
 #ivFormArea [id*="itemsContainer"] > div {
     display: flex;
     align-items: center;
     flex-wrap: nowrap;
     gap: 6px;
 }
-
 #itemsContainer button,
 #ivFormArea [id*="itemsContainer"] button {
     flex-shrink: 0;
 }
 
+
+/*SSCD*/
+
 .sscd-table th,
 .sscd-table td {
     white-space: nowrap;
 }
-
 .sscd-table th:nth-child(2),
 .sscd-table td:nth-child(2) {
     min-width: 110px;
 }
-
 .sscd-table th:nth-child(5),
 .sscd-table td:nth-child(5) {
     min-width: 120px;
 }
-
 #sscdArea .card {
     min-width: 0;
     max-width: 100%;
 }
-
 #sscdArea .sscd-table-wrap {
     display: block;
     width: 100%;
@@ -947,13 +902,11 @@ button { cursor: pointer; }
     overflow-y: hidden;
     box-sizing: border-box;
 }
-
 #sscdArea .sscd-table {
     width: 100%;
     min-width: 850px;
     table-layout: auto;
 }
-
 #sscdArea .sscd-table th,
 #sscdArea .sscd-table td {
     white-space: nowrap;
@@ -966,7 +919,6 @@ button { cursor: pointer; }
     margin-bottom: 12px;
     box-shadow: 0 2px 8px rgba(0,0,0,0.04);
 }
-
 .stationery-task label {
     display: flex;
     align-items: center;
@@ -974,27 +926,22 @@ button { cursor: pointer; }
     cursor: pointer;
     font-size: 16px;
 }
-
 .stationery-task input {
     width: 20px;
     height: 20px;
     cursor: pointer;
 }
-
 #stationeryAddForm {
     margin-top: 25px;
 }
-
 #stationeryAddForm h3 {
     margin-bottom: 18px;
 }
-
 #stationeryAddForm label {
     display: block;
     margin: 12px 0 6px;
     font-weight: 600;
 }
-
 #stationeryAddForm input,
 #stationeryAddForm textarea {
     width: 100%;
@@ -1004,7 +951,6 @@ button { cursor: pointer; }
     font-size: 15px;
     box-sizing: border-box;
 }
-
 #stationeryAddForm textarea {
     min-height: 70px;
     resize: vertical;
@@ -1037,10 +983,6 @@ button { cursor: pointer; }
     font-size: 14px;
     box-sizing: border-box;
 }
-
-
-
-
 
 /* STATIONERY ADD FORM BUTTONS */
 #stationeryAddForm button.iv-button {
@@ -1080,7 +1022,6 @@ button { cursor: pointer; }
     width: 100%;
     margin-top: 15px;
 }
-
 .stationery-table {
     width: 100%;
     min-width: 650px;
@@ -1088,7 +1029,6 @@ button { cursor: pointer; }
     background: white;
     font-size: 14px;
 }
-
 .stationery-table th {
     background: #e8eef5;
     color: #1e293b;
@@ -1097,19 +1037,16 @@ button { cursor: pointer; }
     font-size: 14px;
     white-space: nowrap;
 }
-
 .stationery-table td {
     border: 1px solid #e2e8f0;
     padding: 9px 8px;
     text-align: center;
     font-size: 14px;
 }
-
 .stationery-table td:nth-child(2),
 .stationery-table td:nth-child(3) {
     text-align: left;
 }
-
 .stationery-table button {
     padding: 5px 10px;
     font-size: 12px;
@@ -1119,32 +1056,11 @@ button { cursor: pointer; }
     background: #2563eb;
     color: white;
 }
-
 .stationery-table input[type="checkbox"] {
     width: 18px;
     height: 18px;
     cursor: pointer;
 }
-
-
-#demandPrintArea h2,
-#demandPrintArea h3 {
-    text-align: center;
-    margin: 5px 0;
-}
-
-.demand-table th,
-.demand-table td {
-    border: 1px solid black;
-    padding: 5px;
-    height: 25px;
-    text-align: center;
-}
-
-.demand-table th:nth-child(1) { width: 12%; }
-.demand-table th:nth-child(2) { width: 43%; }
-.demand-table th:nth-child(3) { width: 15%; }
-.demand-table th:nth-child(4) { width: 30%; }
 
 /* A4 STATIONERY DEMAND SHEET */
 
@@ -1226,9 +1142,6 @@ button { cursor: pointer; }
         white-space: normal;
     }
 }
-
-
-
 
 /*ANO*/
 
@@ -1343,4 +1256,70 @@ button { cursor: pointer; }
 }
 .camp-document-row {
     margin-top: 50px !important;
+}
+
+
+/* RV horizontal fields */
+#formArea .rv-field {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    align-items: center;
+    gap: 10px;
+    margin-top: 12px;
+}
+#formArea .rv-field label {
+    margin: 0;
+}
+#formArea .rv-field input {
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* RV horizontal item scrolling */
+#itemsContainer {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+#itemsContainer>div {
+    min-width: 550px;
+}
+/* RV item input widths */
+#itemsContainer .item-row>div:nth-child(2) {
+    flex: 0 0 65px;
+}
+
+#itemsContainer .item-row>div:nth-child(4) {
+    flex: 0 0 65px;
+}
+
+#itemsContainer .item-row>div:nth-child(1),
+#itemsContainer .item-row>div:nth-child(3) {
+    flex: 1;
+    min-width: 100px;
+}
+
+#itemsContainer .item-row input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+/* Page No. input and Delete button */
+#itemsContainer .item-row > div:nth-child(4) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+}
+
+#itemsContainer .item-row > div:nth-child(4) input {
+    width: 65px;
+    min-width: 65px;
+}
+
+#itemsContainer .item-row > div:nth-child(4) button {
+    width: auto;
+    margin: 0;
 }

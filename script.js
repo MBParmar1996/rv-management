@@ -253,16 +253,28 @@ window.addItem = function(data = {}) {
         input.className = field[1];
         input.value = field[2];
 
-        div.appendChild(heading);
-        div.appendChild(input);
 
-        if (index === 3) {
-            const remove = document.createElement("button");
-            remove.className = "delete-item";
-            remove.textContent = "X";
-            remove.onclick = () => row.remove();
-            div.appendChild(remove);
-        }
+        div.appendChild(heading);
+
+if (index === 3) {
+    const pageRow = document.createElement("div");
+    pageRow.style.display = "flex";
+    pageRow.style.alignItems = "center";
+    pageRow.style.gap = "5px";
+
+    pageRow.appendChild(input);
+
+    const remove = document.createElement("button");
+    remove.className = "delete-item";
+    remove.textContent = "X";
+    remove.onclick = () => row.remove();
+
+    pageRow.appendChild(remove);
+    div.appendChild(pageRow);
+
+} else {
+    div.appendChild(input);
+}
 
         row.appendChild(div);
     });

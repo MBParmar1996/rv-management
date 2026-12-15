@@ -105,35 +105,34 @@
         <div class="card">
             <h2>Receipt Voucher</h2>
 
-            <label>RV Number</label>
-            <input type="text" id="rvNumber"
-                   value="RV/Ex/2026/01">
+            <div class="rv-field">
+                <label>RV Number</label>
+                <input type="text" id="rvNumber"value="RV/Ex/2026/01">
+            </div>
 
-            <label>Received From</label>
-            <input type="text" id="receivedFrom">
+            <div class="rv-field">
+                <label>Received From</label>
+                <input type="text" id="receivedFrom">
+            </div>
 
-            <label>Date (DD/MM/YYYY)</label>
-            <input type="text" id="rvDate"
-                   placeholder="DD/MM/YYYY" maxlength="10">
+            <div class="rv-field">
+                <label>Date</label>
+                <input type="text" id="rvDate" placeholder="DD/MM/YYYY">
+            </div>
 
-            <label>Bill No.</label>
-            <input type="text" id="billNo">
+            <div class="rv-field">
+                <label>Bill No.</label>
+                <input type="text" id="billNo">
+            </div>
 
             <label>Item Details</label>
             <div id="itemsContainer"></div>
 
             <button class="add-button" onclick="addItem()">+</button>
-
-            <button class="action-button" onclick="showPreview()">
-                Preview Voucher
-            </button>
-
-            <button class="action-button" id="saveButton"
-                    onclick="saveVoucher()">Save</button>
-
-            <button class="action-button secondary-button"
-                    onclick="goHome()">Back</button>
-
+            <button class="action-button" onclick="showPreview()">Preview Voucher</button>
+            <button class="action-button" id="saveButton"onclick="saveVoucher()">Save</button>
+            <button class="action-button secondary-button"onclick="goHome()">Back</button>
+            
             <p id="status"></p>
         </div>
 
@@ -145,11 +144,9 @@
     
     <!-- RV PREVIEW -->
     <div id="previewArea">
-
         <div class="paper">
-
+            <div class="office-name">3 GUJ AIR SQN NCC</div>
             <div class="voucher-title">RECEIPT VOUCHER</div>
-
             <table class="voucher-details">
                 <tr>
                     <td><strong>RV Number:</strong></td>
