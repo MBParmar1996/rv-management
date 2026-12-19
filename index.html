@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <link rel="manifest" href="./site.webmanifest">
 <meta name="theme-color" content="#140f5f">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 </head>
 <body>
     
@@ -45,6 +47,7 @@
         <button class="iv-button" onclick="openANOModule()">ANO MANAGEMENT</button>
         <button class="iv-button" onclick="openCampModule()">CAMP</button>
         <button class="iv-button" onclick="openTreasuryModule()">TREASURY BILL</button>
+        <button class="iv-button" onclick="openStateFund()">STATE FUND</button>    
     </div>
     
     <!-- ANO MODULE -->
@@ -523,6 +526,29 @@
         <button class="action-button secondary-button back-button"onclick="goHome()">← Back to Home</button>
     </div>
 
+    
+    <!-- STATE FUND -->
+    <div id="stateFund" style="display:none;">
+        <h2>STATE FUND</h2>
+        <div style="display:flex; align-items:center; gap:12px; margin:15px 0;">
+            <label for="fundClass">Select Class</label>
+            <select id="fundClass">
+                <option value="">Select Class</option>
+                <option value="CLASS I">CLASS I</option>
+                <option value="CLASS II">CLASS II</option>
+                <option value="CLASS III">CLASS III</option>
+                <option value="CLASS V">CLASS V</option>
+            </select>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; margin:15px 0;">
+            <label for="expenditureHead">Expenditure Head</label>
+            <input type="text"id="expenditureHead"placeholder="Enter Expenditure Head">
+        </div>
+        <button onclick="createBlankTable()">CREATE BLANK TABLE</button>
+        <div id="stateFundTable"></div>
+        
+        <button class="iv-button" onclick="closeStateFund()">BACK</button>
+    </div>   
     
     <script type="module" src="script.js"></script>
         
