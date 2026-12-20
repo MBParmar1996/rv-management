@@ -34,12 +34,8 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
-const voucherCollection = collection(db, "rv_vouchers");
-const ivCollection = collection(db, "iv_vouchers");
 const campDocumentCollection = collection(db, "camp_documents");
 const treasuryBillCollection =collection(db, "treasury_bills");
-
-
 // SSCD COLLECTIONS
 const sscdFundCollection = collection(db, "sscd_funds");
 const sscdExpCollection = collection(db, "sscd_expenditures");
@@ -47,10 +43,6 @@ let sscdFunds = [];
 let sscdExpenses = [];
 let sscdFundEditingId = null;
 let sscdExpEditingId = null;
-let vouchers = [];
-let ivVouchers = [];
-let itemCount = 0;
-let ivItemCount = 0;
 let editingId = null;
 let ivEditingId = null;
 let currentUser = null;
@@ -89,8 +81,8 @@ onAuthStateChanged(auth, async user => {
         document.getElementById("loginArea").style.display = "none";
         document.getElementById("home").style.display = "grid";
 
-        await loadVouchers();
-        await loadIVVouchers();
+        
+        
         await loadSSCDRecords();
         
 
@@ -98,106 +90,26 @@ onAuthStateChanged(auth, async user => {
 
     } else {
 
-        vouchers = [];
-        ivVouchers = [];
+        
         sscdFunds = [];
-sscdExpenses = [];
+        sscdExpenses = [];
 
-document.getElementById("sscdArea").style.display = "none";
-document.getElementById("sscdPrintArea").style.display = "none";
-
-
-
+        document.getElementById("sscdArea").style.display = "none";
+        document.getElementById("sscdPrintArea").style.display = "none";
         document.getElementById("loginArea").style.display = "block";
         document.getElementById("home").style.display = "none";
-        document.getElementById("formArea").style.display = "none";
-        document.getElementById("ivFormArea").style.display = "none";
-        document.getElementById("previewArea").style.display = "none";
-        document.getElementById("ivPreviewArea").style.display = "none";
-
         document.getElementById("loginButton").disabled = false;
     }
 });
-// LOAD RV RECORDS
-async function loadVouchers() {
-
-    try {
-
-        const snapshot = await getDocs(voucherCollection);
-
-        vouchers = snapshot.docs.map(item => ({
-            ...item.data(),
-            id: item.id
-        }));
-
-        renderHistory();
-
-    } catch (error) {
-        alert("Unable to load RV history: " + error.message);
-    }
-}
-// LOAD IV RECORDS
-async function loadIVVouchers() {
-
-    try {
-
-        const snapshot = await getDocs(ivCollection);
-
-        ivVouchers = snapshot.docs.map(item => ({
-            ...item.data(),
-            id: item.id
-        }));
-
-        renderIVHistory();
-
-    } catch (error) {
-        alert("Unable to load IV history: " + error.message);
-    }
-}
 // LOGOUT
 window.logoutUser = async function() {
     await signOut(auth);
 };
-// OPEN RV
-window.openRV = function() {
-
-    document.getElementById("home").style.display = "none";
-    
-
-    document.getElementById("formArea").style.display = "block";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
-    document.getElementById("sscdArea").style.display = "none";
-
-    if (itemCount === 0) addItem();
-
-    renderHistory();
-};
-// OPEN IV
-window.openIV = function() {
-
-    document.getElementById("home").style.display = "none";
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "block";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
-    document.getElementById("sscdArea").style.display = "none";
-
-    if (ivItemCount === 0) addIVItem();
-
-    renderIVHistory();
-};
-
 // BACK HOME
-
 window.goHome = function() {
 
     document.getElementById("home").style.display = "grid";
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
+    
     document.getElementById("sscdArea").style.display = "none";
     document.getElementById("sscdPrintArea").style.display = "none";
     document.getElementById("monthlyTasksPage").style.display = "none";
@@ -211,100 +123,16 @@ window.goHome = function() {
     editingId = null;
     ivEditingId = null;
 };
-
 window.openMonthlyTasks = function() {
 
     document.getElementById("home").style.display = "none";
 
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
+   
     document.getElementById("sscdArea").style.display = "none";
     document.getElementById("sscdPrintArea").style.display = "none";
 
     document.getElementById("monthlyTasksPage").style.display = "block";
 };
-// ================= RV FUNCTIONS =================
-// ADD RV ITEM
-window.addItem = function(data = {}) {
-
-    itemCount++;
-
-    const row = document.createElement("div");
-    row.className = "item-row";
-
-    const fields = [
-        ["Item Name", "itemName", data.name || ""],
-        ["Quantity", "itemQty", data.qty || ""],
-        ["Ledger Name", "itemLedger", data.ledger || ""],
-        ["Page No.", "itemPage", data.page || ""]
-    ];
-
-    fields.forEach((field, index) => {
-
-        const div = document.createElement("div");
-
-        const heading = document.createElement("div");
-        heading.className = "item-heading";
-        heading.textContent = field[0];
-
-        const input = document.createElement("input");
-        input.type = "text";
-        input.className = field[1];
-        input.value = field[2];
-
-
-        div.appendChild(heading);
-
-if (index === 3) {
-    const pageRow = document.createElement("div");
-    pageRow.style.display = "flex";
-    pageRow.style.alignItems = "center";
-    pageRow.style.gap = "5px";
-
-    pageRow.appendChild(input);
-
-    const remove = document.createElement("button");
-    remove.className = "delete-item";
-    remove.textContent = "X";
-    remove.onclick = () => row.remove();
-
-    pageRow.appendChild(remove);
-    div.appendChild(pageRow);
-
-} else {
-    div.appendChild(input);
-}
-
-        row.appendChild(div);
-    });
-
-    document.getElementById("itemsContainer").appendChild(row);
-};
-// GET RV FORM DATA
-function getFormData() {
-
-    const items = [];
-
-    document.querySelectorAll("#itemsContainer .item-row").forEach(row => {
-
-        items.push({
-            name: row.querySelector(".itemName").value,
-            qty: row.querySelector(".itemQty").value,
-            ledger: row.querySelector(".itemLedger").value,
-            page: row.querySelector(".itemPage").value
-        });
-    });
-
-    return {
-        rvNumber: document.getElementById("rvNumber").value.trim(),
-        receivedFrom: document.getElementById("receivedFrom").value.trim(),
-        date: document.getElementById("rvDate").value.trim(),
-        billNo: document.getElementById("billNo").value.trim(),
-        items: items
-    };
-}
 // VALIDATE DATE
 function validDate(date) {
 
@@ -322,511 +150,6 @@ function validDate(date) {
            test.getMonth() === month - 1 &&
            test.getDate() === day;
 }
-// SAVE RV
-window.saveVoucher = async function() {
-
-    const data = getFormData();
-
-    if (!data.rvNumber) {
-        alert("Please enter RV Number");
-        return;
-    }
-
-    if (!validDate(data.date)) {
-        alert("Enter a valid date in DD/MM/YYYY format");
-        return;
-    }
-
-    const duplicate = vouchers.some(v =>
-        v.rvNumber.toLowerCase() === data.rvNumber.toLowerCase() &&
-        v.id !== editingId
-    );
-
-    if (duplicate) {
-        alert("This RV Number already exists");
-        return;
-    }
-
-    const button = document.getElementById("saveButton");
-    button.disabled = true;
-    button.textContent = "Saving...";
-
-    try {
-
-        if (editingId) {
-            await updateDoc(doc(db, "rv_vouchers", editingId), data);
-        } else {
-            await addDoc(voucherCollection, data);
-        }
-
-        alert("RV Saved Successfully");
-
-        editingId = null;
-        resetForm();
-
-        await loadVouchers();
-
-    } catch (error) {
-
-        alert("Save failed: " + error.message);
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent = "Save";
-    }
-};
-// RESET RV FORM
-function resetForm() {
-
-    document.getElementById("rvNumber").value = "RV/Ex/2026/01";
-    document.getElementById("receivedFrom").value = "";
-    document.getElementById("rvDate").value = "";
-    document.getElementById("billNo").value = "";
-    document.getElementById("itemsContainer").innerHTML = "";
-
-    itemCount = 0;
-    editingId = null;
-
-    addItem();
-}
-// RV HISTORY
-function renderHistory() {
-
-    const list = document.getElementById("historyList");
-    list.innerHTML = "";
-
-    if (vouchers.length === 0) {
-        list.textContent = "No saved RV records.";
-        return;
-    }
-
-    vouchers.sort((a, b) =>
-        String(b.rvNumber).localeCompare(String(a.rvNumber))
-    );
-
-    vouchers.forEach(voucher => {
-
-        const div = document.createElement("div");
-        div.className = "history-item";
-
-        const details = document.createElement("div");
-        details.textContent = voucher.rvNumber + " | " + voucher.date;
-
-        const actions = document.createElement("div");
-        actions.className = "history-actions";
-
-        const edit = document.createElement("button");
-        edit.className = "edit-button";
-        edit.textContent = "Edit";
-        edit.onclick = () => editVoucher(voucher.id);
-
-        const remove = document.createElement("button");
-        remove.className = "delete-button";
-        remove.textContent = "Delete";
-        remove.onclick = () => deleteVoucher(voucher.id);
-
-        actions.appendChild(edit);
-        actions.appendChild(remove);
-
-        div.appendChild(details);
-        div.appendChild(actions);
-
-        list.appendChild(div);
-    });
-}
-// EDIT RV
-window.editVoucher = function(id) {
-
-    const voucher = vouchers.find(v => v.id === id);
-    if (!voucher) return;
-
-    editingId = id;
-
-    document.getElementById("rvNumber").value = voucher.rvNumber;
-    document.getElementById("receivedFrom").value = voucher.receivedFrom;
-    document.getElementById("rvDate").value = voucher.date;
-    document.getElementById("billNo").value = voucher.billNo;
-
-    document.getElementById("itemsContainer").innerHTML = "";
-    itemCount = 0;
-
-    (voucher.items || []).forEach(item => addItem(item));
-
-    if (!voucher.items || voucher.items.length === 0) addItem();
-
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("formArea").style.display = "block";
-    document.getElementById("home").style.display = "none";
-
-    window.scrollTo(0, 0);
-};
-// DELETE RV
-window.deleteVoucher = async function(id) {
-
-    if (!confirm("Are you sure you want to delete this RV?")) return;
-
-    try {
-
-        await deleteDoc(doc(db, "rv_vouchers", id));
-
-        await loadVouchers();
-
-        alert("RV Deleted Successfully");
-
-    } catch (error) {
-        alert("Delete failed: " + error.message);
-    }
-};
-// RV PREVIEW
-window.showPreview = function() {
-
-    const data = getFormData();
-
-    if (!data.rvNumber) {
-        alert("Please enter RV Number");
-        return;
-    }
-
-    if (!validDate(data.date)) {
-        alert("Enter a valid date in DD/MM/YYYY format");
-        return;
-    }
-
-    document.getElementById("pRVNumber").textContent = data.rvNumber;
-    document.getElementById("pReceivedFrom").textContent = data.receivedFrom;
-    document.getElementById("pDate").textContent = data.date;
-    document.getElementById("pBillNo").textContent = data.billNo;
-
-    const tbody = document.getElementById("previewItems");
-    tbody.innerHTML = "";
-
-    data.items.forEach((item, index) => {
-
-        const tr = document.createElement("tr");
-
-        tr.innerHTML = `
-            <td style="text-align:center">${index + 1}</td>
-            <td>${escapeHTML(item.name)}</td>
-            <td style="text-align:center">${escapeHTML(item.qty)}</td>
-            <td>${escapeHTML(item.ledger)}</td>
-            <td style="text-align:center">${escapeHTML(item.page)}</td>
-        `;
-
-        tbody.appendChild(tr);
-    });
-
-    document.getElementById("home").style.display = "none";
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "block";
-
-    window.scrollTo(0, 0);
-};
-// BACK RV FORM
-window.backToForm = function() {
-
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("formArea").style.display = "block";
-
-    window.scrollTo(0, 0);
-};
-// ================= IV FUNCTIONS =================
-// ADD IV ITEM
-window.addIVItem = function(data = {}) {
-
-    ivItemCount++;
-
-    const row = document.createElement("div");
-    row.className = "item-row";
-
-    const fields = [
-        ["Item Name", "ivItemName", data.name || ""],
-        ["Quantity", "ivItemQty", data.qty || ""],
-        ["Ledger Name", "ivItemLedger", data.ledger || ""],
-        ["Page No.", "ivItemPage", data.page || ""]
-    ];
-
-    fields.forEach((field, index) => {
-
-        const div = document.createElement("div");
-
-        const heading = document.createElement("div");
-        heading.className = "item-heading";
-        heading.textContent = field[0];
-
-        const input = document.createElement("input");
-        input.type = "text";
-        input.className = field[1];
-        input.value = field[2];
-
-        div.appendChild(heading);
-        div.appendChild(input);
-
-        if (index === 3) {
-            const remove = document.createElement("button");
-            remove.className = "delete-item";
-            remove.textContent = "X";
-            remove.onclick = () => row.remove();
-            div.appendChild(remove);
-        }
-
-        row.appendChild(div);
-    });
-
-    document.getElementById("ivItemsContainer").appendChild(row);
-};
-// GET IV FORM DATA
-function getIVFormData() {
-
-    const items = [];
-
-    document.querySelectorAll("#ivItemsContainer .item-row").forEach(row => {
-
-        items.push({
-            name: row.querySelector(".ivItemName").value,
-            qty: row.querySelector(".ivItemQty").value,
-            ledger: row.querySelector(".ivItemLedger").value,
-            page: row.querySelector(".ivItemPage").value
-        });
-    });
-
-    return {
-        ivNumber: document.getElementById("ivNumber").value.trim(),
-        date: document.getElementById("ivDate").value.trim(),
-        issuedBy: document.getElementById("issuedBy").value.trim(),
-        issuedTo: document.getElementById("issuedTo").value.trim(),
-        items: items
-    };
-}
-// SAVE IV
-window.saveIVVoucher = async function() {
-
-    const data = getIVFormData();
-
-    if (!data.ivNumber) {
-        alert("Please enter IV Number");
-        return;
-    }
-
-    if (!validDate(data.date)) {
-        alert("Enter a valid date in DD/MM/YYYY format");
-        return;
-    }
-
-    if (!data.issuedTo) {
-        alert("Please enter Issued To");
-        return;
-    }
-
-    const duplicate = ivVouchers.some(v =>
-        v.ivNumber.toLowerCase() === data.ivNumber.toLowerCase() &&
-        v.id !== ivEditingId
-    );
-
-    if (duplicate) {
-        alert("This IV Number already exists");
-        return;
-    }
-
-    const button = document.getElementById("ivSaveButton");
-    button.disabled = true;
-    button.textContent = "Saving...";
-
-    try {
-
-        if (ivEditingId) {
-
-            await updateDoc(doc(db, "iv_vouchers", ivEditingId), data);
-
-        } else {
-
-            await addDoc(ivCollection, data);
-        }
-
-        alert("IV Saved Successfully");
-
-        ivEditingId = null;
-        resetIVForm();
-
-        await loadIVVouchers();
-
-    } catch (error) {
-
-        alert("IV Save failed: " + error.message);
-
-    } finally {
-
-        button.disabled = false;
-        button.textContent = "Save";
-    }
-};
-// RESET IV FORM
-function resetIVForm() {
-
-    document.getElementById("ivNumber").value = "IV/Ex/2026/01";
-    document.getElementById("ivDate").value = "";
-    document.getElementById("issuedBy").value = "3 Guj Air Sqn NCC";
-    document.getElementById("issuedTo").value = "";
-    document.getElementById("ivItemsContainer").innerHTML = "";
-
-    ivItemCount = 0;
-    ivEditingId = null;
-
-    addIVItem();
-}
-// IV HISTORY
-function renderIVHistory() {
-
-    const list = document.getElementById("ivHistoryList");
-    list.innerHTML = "";
-
-    if (ivVouchers.length === 0) {
-        list.textContent = "No saved IV records.";
-        return;
-    }
-
-    ivVouchers.sort((a, b) =>
-        String(b.ivNumber).localeCompare(String(a.ivNumber))
-    );
-
-    ivVouchers.forEach(voucher => {
-
-        const div = document.createElement("div");
-        div.className = "history-item";
-
-        const details = document.createElement("div");
-        details.textContent = voucher.ivNumber + " | " + voucher.date;
-
-        const actions = document.createElement("div");
-        actions.className = "history-actions";
-
-        const edit = document.createElement("button");
-        edit.className = "edit-button";
-        edit.textContent = "Edit";
-        edit.onclick = () => editIVVoucher(voucher.id);
-
-        const remove = document.createElement("button");
-        remove.className = "delete-button";
-        remove.textContent = "Delete";
-        remove.onclick = () => deleteIVVoucher(voucher.id);
-
-        actions.appendChild(edit);
-        actions.appendChild(remove);
-
-        div.appendChild(details);
-        div.appendChild(actions);
-
-        list.appendChild(div);
-    });
-}
-// EDIT IV
-window.editIVVoucher = function(id) {
-
-    const voucher = ivVouchers.find(v => v.id === id);
-    if (!voucher) return;
-
-    ivEditingId = id;
-
-    document.getElementById("ivNumber").value = voucher.ivNumber;
-    document.getElementById("ivDate").value = voucher.date;
-    document.getElementById("issuedBy").value = voucher.issuedBy;
-    document.getElementById("issuedTo").value = voucher.issuedTo;
-
-    document.getElementById("ivItemsContainer").innerHTML = "";
-    ivItemCount = 0;
-
-    (voucher.items || []).forEach(item => addIVItem(item));
-
-    if (!voucher.items || voucher.items.length === 0) addIVItem();
-
-    document.getElementById("home").style.display = "none";
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "block";
-
-    window.scrollTo(0, 0);
-};
-// DELETE IV
-window.deleteIVVoucher = async function(id) {
-
-    if (!confirm("Are you sure you want to delete this IV?")) return;
-
-    try {
-
-        await deleteDoc(doc(db, "iv_vouchers", id));
-
-        await loadIVVouchers();
-
-        alert("IV Deleted Successfully");
-
-    } catch (error) {
-        alert("Delete failed: " + error.message);
-    }
-};
-// IV PREVIEW
-window.showIVPreview = function() {
-
-    const data = getIVFormData();
-
-    if (!data.ivNumber) {
-        alert("Please enter IV Number");
-        return;
-    }
-
-    if (!validDate(data.date)) {
-        alert("Enter a valid date in DD/MM/YYYY format");
-        return;
-    }
-
-    if (!data.issuedTo) {
-        alert("Please enter Issued To");
-        return;
-    }
-
-    document.getElementById("pIVNumber").textContent = data.ivNumber;
-    document.getElementById("pIVDate").textContent = data.date;
-    document.getElementById("pIssuedBy").textContent = data.issuedBy;
-    document.getElementById("pIssuedTo").textContent = data.issuedTo;
-
-    const tbody = document.getElementById("ivPreviewItems");
-    tbody.innerHTML = "";
-
-    data.items.forEach((item, index) => {
-
-        const tr = document.createElement("tr");
-
-        tr.innerHTML = `
-            <td style="text-align:center">${index + 1}</td>
-            <td>${escapeHTML(item.name)}</td>
-            <td style="text-align:center">${escapeHTML(item.qty)}</td>
-            <td>${escapeHTML(item.ledger)}</td>
-            <td style="text-align:center">${escapeHTML(item.page)}</td>
-        `;
-
-        tbody.appendChild(tr);
-    });
-
-    document.getElementById("home").style.display = "none";
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "block";
-
-    window.scrollTo(0, 0);
-};
-// BACK TO IV FORM
-window.backToIVForm = function() {
-
-    document.getElementById("ivPreviewArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "block";
-
-    window.scrollTo(0, 0);
-};
 // PRINT SELECTED VOUCHER
 window.printVoucher = function(id) {
 
@@ -844,10 +167,7 @@ window.openSSCD = function() {
 
     document.getElementById("home").style.display = "none";
    
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
+   
     document.getElementById("sscdArea").style.display = "block";
     document.getElementById("sscdPrintArea").style.display = "none";
 
@@ -1265,10 +585,7 @@ window.openMonthlyTasks = function() {
 
     document.getElementById("home").style.display = "none";
 
-    document.getElementById("formArea").style.display = "none";
-    document.getElementById("ivFormArea").style.display = "none";
-    document.getElementById("previewArea").style.display = "none";
-    document.getElementById("ivPreviewArea").style.display = "none";
+    
     document.getElementById("sscdArea").style.display = "none";
     document.getElementById("sscdPrintArea").style.display = "none";
 
@@ -1291,8 +608,6 @@ window.openStationery = function() {
     document.getElementById("stationeryPage").style.display = "none";
     document.getElementById("stationeryMenu").style.display = "grid";
 };
-
-
 window.openStationeryChecklist = function() {
     
     document.getElementById("stationeryMenu").style.display = "none";
@@ -2494,6 +1809,3 @@ window.deleteTreasuryBill = async function(id) {
     }
 
 };
-
-
-
