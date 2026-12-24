@@ -46,6 +46,7 @@
         <button class="iv-button" onclick="openANOModule()">ANO MANAGEMENT</button>
         <button class="iv-button" onclick="openCampModule()">CAMP</button>
         <button class="iv-button" onclick="openTreasuryModule()">TREASURY BILL</button>
+        <button class="iv-button" onclick="openImportantContacts()">IMPORTANT CONTACTS</button>
         
     </div>
     
@@ -574,6 +575,45 @@
         <!-- STATIONERY DEMAND SHEET -->
         <div id="stationeryDemandPage" style="display:none;"></div>
         
+    </div>
+    
+    
+    
+    <!-- IMPORTANT CONTACTS MODULE -->
+
+    <div id="importantContactsModule" style="display:none;">
+        <h2>IMPORTANT CONTACTS</h2>
+
+        <!-- CONTACT HISTORY TABLE -->
+        <div class="important-contact-table-wrap">
+            <table class="important-contact-table">
+                <thead>
+                    <tr>
+                        <th>Sr. No.</th>
+                        <th>Name</th>
+                        <th>Contact No.</th>
+                        <th>Details</th>
+                        <th>Remarks</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="importantContactsList"></tbody>
+            </table>
+        </div>
+
+        <!-- INPUT FORM -->
+
+        <h3>Add New Contact</h3>
+        <div class="important-contact-form">
+            <input type="hidden" id="contactSrNo">
+            <input type="text" id="contactName"placeholder="Name">
+            <input type="text"id="contactNumber"placeholder="Contact No.">
+            <input type="text" id="contactDetails"placeholder="Details">
+            <input type="text" id="contactRemarks"placeholder="Remarks">
+            <button id="saveContactBtn" onclick="saveImportantContact()">ADD</button>
+        </div>
+
+        <button class="action-button secondary-button back-button" onclick="goHome()">← Back to Home</button>
     </div>
 
 </div>

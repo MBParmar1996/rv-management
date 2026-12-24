@@ -119,7 +119,7 @@ window.goHome = function() {
     document.getElementById("campModule").style.display = "none";
     document.getElementById("campDocuments").style.display = "none";
     document.getElementById("treasuryModule").style.display = "none";
-
+    document.getElementById("importantContactsModule").style.display = "none";
     editingId = null;
     ivEditingId = null;
 };
@@ -1808,4 +1808,269 @@ window.deleteTreasuryBill = async function(id) {
         alert("Unable to delete bill");
     }
 
+};
+
+
+// =================================
+// IMPORTANT CONTACTS MANAGEMENT
+// =================================
+
+const importantContactsCollection = collection(db, "important_contacts");
+let importantContactEditingId = null;
+// OPEN MODULE
+window.openImportantContacts = async function() {
+    
+    document.getElementById("home").style.display = "none";
+    
+    document.getElementById("importantContactsModule").style.display = "block";
+    
+    await loadImportantContacts();
+};
+// LOAD CONTACTS
+async function loadImportantContacts() {
+
+    const list = document.getElementById("importantContactsList");
+
+    list.innerHTML = "";
+
+    try {
+
+        const snapshot = await getDocs(importantContactsCollection);
+
+        const contacts = snapshot.docs.map(item => ({
+    ...item.data(),
+    id: item.id
+}));
+
+contacts.sort((a, b) => Number(a.srNo) - Number(b.srNo));
+
+contacts.forEach((contact, index) => {
+    contact.srNo = index + 1;
+});
+
+        contacts.sort((a, b) => Number(a.srNo) - Number(b.srNo));
+
+        contacts.forEach(contact => {
+
+            const tr = document.createElement("tr");
+
+            const values = [
+                contact.srNo,
+                contact.name,
+                contact.number,
+                contact.details,
+                contact.remarks
+            ];
+
+            values.forEach((value, index) => {
+
+                const td = document.createElement("td");
+                td.textContent = value ?? "";
+
+                // Contact number remains on one line
+                if (index === 2) {
+                    td.style.whiteSpace = "nowrap";
+                }
+
+                tr.appendChild(td);
+
+            });
+
+            // ACTION COLUMN
+
+            const actionTd = document.createElement("td");
+
+            const editBtn = document.createElement("button");
+            editBtn.textContent = "EDIT";
+            editBtn.className = "important-edit-btn";
+
+            editBtn.onclick = () => editImportantContact(contact);
+
+            const deleteBtn = document.createElement("button");
+            deleteBtn.textContent = "DELETE";
+            deleteBtn.className = "important-delete-btn";
+
+            deleteBtn.onclick = () => deleteImportantContact(contact.id);
+
+            const moveBtn = document.createElement("button");
+moveBtn.textContent = "MOVE";
+moveBtn.className = "important-edit-btn";
+moveBtn.onclick = () => moveImportantContact(contact.id);
+
+actionTd.appendChild(editBtn);
+actionTd.appendChild(deleteBtn);
+actionTd.appendChild(moveBtn);
+
+            tr.appendChild(actionTd);
+
+            list.appendChild(tr);
+
+        });
+
+    } catch (error) {
+
+        alert("Unable to load contacts: " + error.message);
+
+    }
+
+}
+// ADD / UPDATE CONTACT
+window.saveImportantContact = async function() {
+
+    const snapshot = await getDocs(importantContactsCollection);
+    const srNo = importantContactEditingId ?
+    document.getElementById("contactSrNo").value :
+    String(snapshot.size + 1);
+    const name = document.getElementById("contactName").value.trim();
+    const number = document.getElementById("contactNumber").value.trim();
+    const details = document.getElementById("contactDetails").value.trim();
+    const remarks = document.getElementById("contactRemarks").value.trim();
+
+    if (!srNo || !name || !number) {
+
+        alert("Please enter Sr. No., Name and Contact No.");
+
+        return;
+    }
+
+    const contactData = {
+        srNo,
+        name,
+        number,
+        details,
+        remarks
+    };
+
+    try {
+
+        if (importantContactEditingId) {
+
+            await updateDoc(
+                doc(db, "important_contacts", importantContactEditingId),
+                contactData
+            );
+
+            alert("Contact updated successfully!");
+
+        } else {
+
+            await addDoc(
+                importantContactsCollection,
+                contactData
+            );
+
+            alert("Contact added successfully!");
+
+        }
+
+        clearImportantContactForm();
+
+        await loadImportantContacts();
+
+    } catch (error) {
+
+        alert("Unable to save contact: " + error.message);
+
+    }
+
+};
+// EDIT CONTACT
+window.editImportantContact = function(contact) {
+
+    document.getElementById("contactSrNo").value = contact.srNo ?? "";
+    document.getElementById("contactName").value = contact.name ?? "";
+    document.getElementById("contactNumber").value = contact.number ?? "";
+    document.getElementById("contactDetails").value = contact.details ?? "";
+    document.getElementById("contactRemarks").value = contact.remarks ?? "";
+
+    importantContactEditingId = contact.id;
+
+    document.getElementById("saveContactBtn").textContent = "UPDATE";
+
+    document.getElementById("contactSrNo").focus();
+
+};
+// DELETE CONTACT
+window.deleteImportantContact = async function(id) {
+
+    if (!confirm("Are you sure you want to delete this contact?")) {
+        return;
+    }
+
+    try {
+
+        await deleteDoc(
+            doc(db, "important_contacts", id)
+        );
+
+        alert("Contact deleted successfully!");
+
+        await loadImportantContacts();
+
+    } catch (error) {
+
+        alert("Unable to delete contact: " + error.message);
+
+    }
+
+};
+// CLEAR FORM
+function clearImportantContactForm() {
+
+    document.getElementById("contactSrNo").value = "";
+    document.getElementById("contactName").value = "";
+    document.getElementById("contactNumber").value = "";
+    document.getElementById("contactDetails").value = "";
+    document.getElementById("contactRemarks").value = "";
+
+    importantContactEditingId = null;
+
+    document.getElementById("saveContactBtn").textContent = "ADD";
+
+}
+window.clearImportantContactForm = clearImportantContactForm;
+// IMPORTANT CONTACTS FIREBASE
+window.moveImportantContact = async function(id) {
+
+    try {
+        const snapshot = await getDocs(importantContactsCollection);
+
+        let contacts = snapshot.docs.map(item => ({
+            ...item.data(),
+            id: item.id
+        }));
+
+        contacts.sort((a, b) => Number(a.srNo) - Number(b.srNo));
+
+        const oldIndex = contacts.findIndex(c => c.id === id);
+
+        const newPosition = Number(
+            prompt("Enter new Sr. No. (1 to " + contacts.length + ")")
+        );
+
+        if (!Number.isInteger(newPosition) ||
+            newPosition < 1 ||
+            newPosition > contacts.length) {
+            alert("Invalid Sr. No.");
+            return;
+        }
+
+        const movedContact = contacts.splice(oldIndex, 1)[0];
+
+        contacts.splice(newPosition - 1, 0, movedContact);
+
+        for (let i = 0; i < contacts.length; i++) {
+            await updateDoc(
+                doc(db, "important_contacts", contacts[i].id),
+                { srNo: String(i + 1) }
+            );
+        }
+
+        alert("Contact moved successfully!");
+
+        await loadImportantContacts();
+
+    } catch (error) {
+        alert("Unable to move contact: " + error.message);
+    }
 };

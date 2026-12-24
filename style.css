@@ -1444,3 +1444,151 @@ button { cursor: pointer; }
         table-layout: auto;
     }
 }
+
+/* IMPORTANT CONTACTS MODULE */
+
+#importantContactsModule {
+    width: 100%;
+    max-width: 1200px;
+    min-height: 100vh;
+    padding: 5px;
+    box-sizing: border-box;
+    margin: 0 auto;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+#importantContactsModule h2 {
+    text-align: center;
+    color: #140f5f;
+    font-size: 24px;
+    margin-bottom: 25px;
+}
+
+#importantContactsModule h3 {
+    color: #140f5f;
+    margin: 20px 0 12px;
+}
+
+@media (max-width: 600px) {
+    #importantContactsModule {
+        padding: 12px;
+        border-radius: 0;
+    }
+    
+    #importantContactsModule h2 {
+        font-size: 20px;
+    }
+}
+
+/* TABLE SCROLL */
+
+.important-contact-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    margin-bottom: 25px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.important-contact-table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    table-layout: auto;
+}
+
+.important-contact-table th {
+    background: #140f5f;
+    color: white;
+    padding: 13px;
+    white-space: nowrap;
+    text-align: center;
+}
+
+.important-contact-table td {
+    padding: 12px;
+    border-bottom: 1px solid #ddd;
+    text-align: center;
+    white-space: nowrap;
+}
+
+.important-contact-table tr:nth-child(even) {
+    background: #f3f4f6;
+}
+
+/* INPUT FORM */
+
+.important-contact-form {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+    padding: 5px 0 12px;
+    box-sizing: border-box;
+}
+
+.important-contact-form input {
+    flex: 1 0 130px;
+    min-width: 130px;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.important-contact-form button {
+    flex: 0 0 85px;
+    padding: 10px;
+    background: #140f5f;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+/* ACTION BUTTONS */
+
+.important-contact-table button {
+    padding: 7px 12px;
+    margin: 3px;
+    border: none;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+}
+
+.important-edit-btn {
+    background: #2563eb;
+}
+
+.important-delete-btn {
+    background: #dc2626;
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+
+    #importantContactsModule {
+        padding: 10px;
+    }
+
+    .important-contact-table {
+        min-width: 900px;
+    }
+
+    .important-contact-table th,
+    .important-contact-table td {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    .important-contact-form {
+        overflow-x: auto;
+    }
+}
