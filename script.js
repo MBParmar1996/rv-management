@@ -1897,9 +1897,30 @@ moveBtn.textContent = "MOVE";
 moveBtn.className = "important-edit-btn";
 moveBtn.onclick = () => moveImportantContact(contact.id);
 
+const whatsappBtn = document.createElement("button");
+whatsappBtn.textContent = "WHATSAPP";
+whatsappBtn.style.background = "#25D366";
+
+whatsappBtn.onclick = () => {
+    const phone = String(contact.number).replace(/\D/g, "");
+    
+    if (!phone) {
+        alert("Contact number is missing");
+        return;
+    }
+    
+    const fullNumber = phone.length === 10 ? "91" + phone : phone;
+    
+    window.open(
+        "https://wa.me/" + fullNumber,
+        "_blank"
+    );
+};
+
 actionTd.appendChild(editBtn);
 actionTd.appendChild(deleteBtn);
 actionTd.appendChild(moveBtn);
+actionTd.appendChild(whatsappBtn);
 
             tr.appendChild(actionTd);
 
