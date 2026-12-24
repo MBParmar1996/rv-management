@@ -457,6 +457,8 @@ button { cursor: pointer; }
         break-inside: avoid;
     }
 }
+
+
 /* MONTHLY TASKS MODERN DESIGN */
 #monthlyTasksPage {
     width: 100%;
@@ -1239,11 +1241,16 @@ button { cursor: pointer; }
     border-radius: 10px;
     -webkit-overflow-scrolling: touch;
 }
-.camp-document-table {
+.camp-document-table-wrap {
     width: 100%;
-    min-width: 750px;
-    border-collapse: collapse;
-    white-space: normal;
+    max-width: 100%;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: visible;
+    margin-top: 15px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-sizing: border-box;
 }
 .camp-document-table th {
     background: #243b55;
@@ -1360,4 +1367,80 @@ button { cursor: pointer; }
     font-weight: bold;
     text-decoration: underline;
     margin-top: 5px;
+}
+
+/* TREASURY BILL FULL SCREEN */
+
+#treasuryModule {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 15px;
+    margin: 0;
+}
+
+#treasuryModule h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+#treasuryModule .camp-document-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+#treasuryModule .camp-document-table {
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
+}
+
+#treasuryModule .camp-document-table th:nth-child(1),
+#treasuryModule .camp-document-table td:nth-child(1) {
+    width: 8%;
+}
+
+#treasuryModule .camp-document-table th:nth-child(2),
+#treasuryModule .camp-document-table td:nth-child(2) {
+    width: 15%;
+}
+
+#treasuryModule .camp-document-table th:nth-child(3),
+#treasuryModule .camp-document-table td:nth-child(3) {
+    width: 30%;
+}
+
+#treasuryModule .camp-document-table th:nth-child(4),
+#treasuryModule .camp-document-table td:nth-child(4) {
+    width: 15%;
+}
+
+#treasuryModule .camp-document-table th:nth-child(5),
+#treasuryModule .camp-document-table td:nth-child(5) {
+    width: 32%;
+}
+#treasuryModule .camp-document-table th,
+#treasuryModule .camp-document-table td {
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-break: normal;
+    box-sizing: border-box;
+}
+
+#treasuryModule .camp-document-table th:nth-child(2),
+#treasuryModule .camp-document-table td:nth-child(2) {
+    width: 20%;
+}
+@media (max-width: 600px) {
+    #treasuryModule .camp-document-table-wrap {
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #treasuryModule .camp-document-table {
+        min-width: 650px;
+        table-layout: auto;
+    }
 }
