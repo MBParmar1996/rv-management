@@ -2012,3 +2012,42 @@ button { cursor: pointer; }
         padding: 15px;
     }
 }
+.pw-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pw-step-text {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+}
+
+.pw-step-actions {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-top: 0;
+    flex-shrink: 0;
+}
+
+.pw-step-actions button {
+    padding: 6px 8px;
+    white-space: nowrap;
+}
+#pwDetailsName {
+    text-align: center;
+    color: #140f5f;
+    font-size: 23px;
+    font-weight: 800;
+    background: #eeecff;
+    padding: 15px;
+    border-radius: 10px;
+    border: 2px solid #140f5f;
+    margin: 0 0 18px;
+    overflow-wrap: anywhere;
+}
