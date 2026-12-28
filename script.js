@@ -2115,15 +2115,9 @@ const pwCollection = () => collection(db, "pending_works");
 
 // SAFE TEXT
 function pwEscape(value) {
-    return String(value ?? "").replace(/[&<>"']/g, function(c) {
-        return {
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        }[c];
-    });
+    const element = document.createElement("div");
+    element.textContent = value ?? "";
+    return element.innerHTML;
 }
 
 // OPEN PAGE
@@ -2133,10 +2127,9 @@ window.openPendingWork = function() {
     pwLoadWorks();
 };
 
-// CLOSE PAGE
 window.closePendingWork = function() {
     document.getElementById("pendingWorkPage").style.display = "none";
-    document.getElementById("home").style.display = "block";
+    document.getElementById("home").style.display = "grid";
 };
 
 // LOAD WORKS
