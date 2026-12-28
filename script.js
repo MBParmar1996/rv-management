@@ -2348,19 +2348,14 @@ window.pwSaveWork = async function() {
 
 // OPEN DETAILS
 window.pwOpenDetails = function(id) {
-
     pwCurrentId = id;
-
+    
     const work = pwWorks.find(item => item.id === id);
     if (!work) return;
-
+    
     document.getElementById("pwDetails").style.display = "block";
-
+    
     pwRefreshDetails();
-
-    document.getElementById("pwDetails").scrollIntoView({
-        behavior: "smooth"
-    });
 };
 
 // REFRESH DETAILS

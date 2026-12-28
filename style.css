@@ -1975,3 +1975,40 @@ button { cursor: pointer; }
         align-items: flex-start;
     }
 }
+
+/* PENDING WORK VIEW POPUP */
+
+#pwDetails {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: calc(100% - 30px);
+    max-width: 650px;
+    max-height: 85vh;
+    overflow-y: auto;
+    z-index: 99999;
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.6),
+                0 8px 30px rgba(0, 0, 0, 0.25);
+    box-sizing: border-box;
+}
+
+#pwDetails .pw-details-header {
+    position: sticky;
+    top: -20px;
+    background: white;
+    z-index: 2;
+    padding: 12px 0;
+}
+
+@media (max-width: 600px) {
+    #pwDetails {
+        width: calc(100% - 20px);
+        max-height: 88vh;
+        padding: 15px;
+    }
+}
