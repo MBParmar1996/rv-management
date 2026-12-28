@@ -2051,3 +2051,19 @@ button { cursor: pointer; }
     margin: 0 0 18px;
     overflow-wrap: anywhere;
 }
+/* PENDING WORK MAIN HEADING */
+.pw-header h2 {
+    color: #ffffff !important;
+}
+
+/* INDIVIDUAL WORK NAME */
+.pw-work-card h4 {
+    color: #e07816 !important;
+    font-weight: 800;
+}
+
+/* POPUP WORK NAME */
+#pwDetailsName {
+    color: #140f5f !important;
+    background: #eeecff;
+}
