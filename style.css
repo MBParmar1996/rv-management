@@ -1592,3 +1592,386 @@ button { cursor: pointer; }
         overflow-x: auto;
     }
 }
+
+/* ================================
+   PENDING WORK MANAGEMENT
+================================ */
+
+#pendingWorkPage {
+    width: 100%;
+    padding: 15px;
+    box-sizing: border-box;
+    color: #222;
+}
+
+/* HEADER */
+
+.pw-header {
+    background: linear-gradient(135deg, #140f5f, #30258c);
+    color: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.pw-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+.pw-back {
+    background: white;
+    color: #140f5f;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 7px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* SUMMARY */
+
+.pw-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.pw-stat {
+    background: white;
+    padding: 15px 8px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    border-top: 4px solid #140f5f;
+}
+
+.pw-stat h3 {
+    margin: 0 0 7px;
+    font-size: 14px;
+    color: #555;
+}
+
+.pw-stat strong {
+    font-size: 25px;
+    color: #140f5f;
+}
+
+/* ADD WORK BUTTON */
+
+.pw-add-section {
+    margin-bottom: 20px;
+}
+
+.pw-add-btn {
+    width: 100%;
+    background: #140f5f;
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* FORM */
+
+.pw-form {
+    background: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 22px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.pw-form h3 {
+    color: #140f5f;
+    margin-top: 0;
+}
+
+.pw-form label {
+    display: block;
+    font-weight: bold;
+    margin: 13px 0 6px;
+}
+
+.pw-form input,
+.pw-form select,
+.pw-form textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+.pw-form textarea {
+    min-height: 130px;
+    resize: vertical;
+}
+
+.pw-form-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.pw-form-buttons button {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 7px;
+    background: #140f5f;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+/* SECTIONS */
+
+.pw-section {
+    margin-bottom: 25px;
+}
+
+.pw-section h3 {
+    color: #140f5f;
+    border-bottom: 2px solid #e2e0f5;
+    padding-bottom: 9px;
+    font-size: 18px;
+}
+
+/* WORK CARDS */
+
+.pw-work-card {
+    background: white;
+    padding: 16px;
+    margin-bottom: 13px;
+    border-radius: 11px;
+    box-shadow: 0 2px 9px rgba(0,0,0,0.08);
+    border-left: 5px solid #140f5f;
+}
+
+.pw-work-card h4 {
+    margin: 0 0 10px;
+    color: #140f5f;
+    font-size: 17px;
+}
+
+.pw-work-card p {
+    margin: 7px 0;
+    font-size: 14px;
+}
+
+/* PROGRESS BAR */
+
+.pw-progress-track {
+    width: 100%;
+    height: 9px;
+    background: #e5e5e5;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.pw-progress-track > div {
+    height: 100%;
+    background: #20a464;
+    border-radius: 20px;
+    transition: width 0.3s ease;
+}
+
+/* CARD BUTTONS */
+
+.pw-work-actions {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    margin-top: 13px;
+}
+
+.pw-work-actions button,
+.pw-step-actions button {
+    background: #140f5f;
+    color: white;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pw-work-actions .pw-delete,
+.pw-step-actions .pw-delete {
+    background: #c62828;
+}
+
+/* DETAILS */
+
+#pwDetails {
+    background: white;
+    padding: 16px;
+    border-radius: 12px;
+    margin-top: 20px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+}
+
+.pw-details-header {
+    border-bottom: 2px solid #eee;
+    padding-bottom: 12px;
+    margin-bottom: 15px;
+}
+
+.pw-details-header h3 {
+    color: #140f5f;
+    margin: 0 0 6px;
+}
+
+.pw-progress-card {
+    background: #f3f2fb;
+    padding: 14px;
+    border-radius: 9px;
+    margin-bottom: 17px;
+}
+
+.pw-progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+    margin-bottom: 9px;
+}
+
+.pw-step-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+/* INDIVIDUAL STEPS */
+
+.pw-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    background: #fafafa;
+    border: 1px solid #e5e5e5;
+    padding: 12px;
+    border-radius: 8px;
+    margin-bottom: 9px;
+}
+
+.pw-step input[type="checkbox"] {
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+    accent-color: #16834a;
+    flex-shrink: 0;
+}
+
+.pw-step-text {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.pw-step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+}
+
+.pw-step-actions button {
+    padding: 6px 9px;
+}
+
+/* BOTTOM ACTIONS */
+
+.pw-bottom-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.pw-bottom-actions button {
+    flex: 1;
+    min-width: 90px;
+    padding: 11px;
+    border: none;
+    border-radius: 7px;
+    background: #140f5f;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.pw-bottom-actions .pw-delete {
+    background: #c62828;
+}
+
+.pw-cancel {
+    background: #777 !important;
+}
+
+/* EMPTY MESSAGE */
+
+.pw-empty {
+    background: #f5f5f5;
+    padding: 18px;
+    text-align: center;
+    color: #777;
+    border-radius: 8px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 600px) {
+    #pendingWorkPage {
+        padding: 9px;
+    }
+
+    .pw-header h2 {
+        font-size: 19px;
+    }
+
+    .pw-summary {
+        gap: 7px;
+    }
+
+    .pw-stat {
+        padding: 12px 5px;
+    }
+
+    .pw-stat h3 {
+        font-size: 12px;
+    }
+
+    .pw-stat strong {
+        font-size: 21px;
+    }
+
+    .pw-work-card {
+        padding: 13px;
+    }
+
+    .pw-work-actions button {
+        flex: 1;
+    }
+
+    .pw-step-heading {
+        align-items: flex-start;
+    }
+}

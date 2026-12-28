@@ -39,7 +39,6 @@
     
     <!-- HOME -->
     <div class="home" id="home">
-        
         <button class="iv-button" onclick="openSSCD()">SSCD</button>
         <button class="iv-button" onclick="openMonthlyTasks()">Task List Monthly</button>
         <button class="iv-button" onclick="openStationery()">Stationery </button>
@@ -47,7 +46,7 @@
         <button class="iv-button" onclick="openCampModule()">CAMP</button>
         <button class="iv-button" onclick="openTreasuryModule()">TREASURY BILL</button>
         <button class="iv-button" onclick="openImportantContacts()">IMPORTANT CONTACTS</button>
-        
+        <button class="iv-button" onclick="openPendingWork()"><i class="fas fa-clipboard-check"></i>PENDING WORK</button>
     </div>
     
     <!-- ANO MODULE -->
@@ -610,6 +609,201 @@
 
         <button class="action-button secondary-button back-button" onclick="goHome()">← Back to Home</button>
     </div>
+    
+    
+    <!-- ================================= -->
+    <!-- PENDING WORK MODULE -->
+    <!-- ================================= -->
+
+    <div id="pendingWorkPage" style="display:none;">
+
+    <!-- HEADER -->
+    <div class="pw-header">
+        <div>
+            <h2>PENDING WORK</h2>
+            <p>Office Work Tracking System</p>
+        </div>
+
+        <button class="pw-back" onclick="closePendingWork()">
+            <i class="fas fa-arrow-left"></i> Back
+        </button>
+    </div>
+
+    <!-- SUMMARY -->
+    <div class="pw-summary">
+
+        <div class="pw-stat">
+            <h2 id="pwTotal">0</h2>
+            <p>Total Works</p>
+        </div>
+
+        <div class="pw-stat">
+            <h2 id="pwPending">0</h2>
+            <p>Pending</p>
+        </div>
+
+        <div class="pw-stat">
+            <h2 id="pwCompleted">0</h2>
+            <p>Completed</p>
+        </div>
+
+    </div>
+
+    <!-- ADD NEW WORK -->
+    <div class="pw-add-section">
+        <button class="pw-add-btn" onclick="pwShowAddForm()">
+            <i class="fas fa-plus-circle"></i>
+            ADD NEW WORK
+        </button>
+    </div>
+
+    <!-- WORK FORM -->
+    <div id="pwWorkForm" class="pw-form" style="display:none;">
+
+        <h3 id="pwFormTitle">Add New Work</h3>
+
+        <label>Work Name</label>
+        <input
+            type="text"
+            id="pwWorkName"
+            placeholder="Enter work name">
+
+        <label>Work Type</label>
+        <select id="pwWorkType">
+            <option value="one-time">One-Time Work</option>
+            <option value="reusable">Reusable Work Template</option>
+        </select>
+
+        <label>Work Steps</label>
+
+        <textarea
+            id="pwWorkSteps"
+            rows="7"
+            placeholder="Enter one step per line&#10;Prepare documents&#10;Send to GP HQ&#10;Send to NCC DTE Gandhinagar&#10;Receive sanction&#10;Prepare bill&#10;Make payment&#10;Inform concerned office"></textarea>
+
+        <div class="pw-form-buttons">
+
+            <button onclick="pwSaveWork()">
+                SAVE WORK
+            </button>
+
+            <button class="pw-cancel" onclick="pwCancelForm()">
+                CANCEL
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- SAVED TEMPLATES -->
+    <div class="pw-section">
+
+        <h3>
+            <i class="fas fa-copy"></i>
+            SAVED WORK TEMPLATES
+        </h3>
+
+        <div id="pwTemplates"></div>
+
+    </div>
+
+    <!-- PENDING WORKS -->
+    <div class="pw-section">
+
+        <h3>
+            <i class="fas fa-clock"></i>
+            PENDING WORKS
+        </h3>
+
+        <div id="pwPendingList"></div>
+
+    </div>
+
+    <!-- COMPLETED WORKS -->
+    <div class="pw-section">
+
+        <h3>
+            <i class="fas fa-check-circle"></i>
+            COMPLETED WORKS
+        </h3>
+
+        <div id="pwCompletedList"></div>
+
+    </div>
+
+    <!-- WORK DETAILS -->
+    <div id="pwDetails" style="display:none;">
+
+        <div class="pw-details-header">
+
+            <button class="pw-back" onclick="pwCloseDetails()">
+                <i class="fas fa-arrow-left"></i> Back
+            </button>
+
+            <div>
+                <h3 id="pwDetailsName"></h3>
+                <p id="pwDetailsType"></p>
+            </div>
+
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="pw-progress-card">
+
+            <div class="pw-progress-info">
+                <span>WORK PROGRESS</span>
+                <strong id="pwProgressText">0%</strong>
+            </div>
+
+            <div class="pw-progress-track">
+                <div id="pwProgressBar"></div>
+            </div>
+
+            <p id="pwStepCount">0 of 0 steps completed</p>
+
+        </div>
+
+        <!-- STEPS -->
+        <div class="pw-section">
+
+            <div class="pw-step-heading">
+
+                <h3>WORK STEPS</h3>
+
+                <button onclick="pwAddStep()">
+                    + ADD STEP
+                </button>
+
+            </div>
+
+            <div id="pwStepsList"></div>
+
+        </div>
+
+        <!-- WORK ACTIONS -->
+        <div class="pw-bottom-actions">
+
+            <button onclick="pwEditWork()">
+                EDIT WORK
+            </button>
+
+            <button class="pw-delete" onclick="pwDeleteWork()">
+                DELETE WORK
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- END PENDING WORK MODULE -->
+
+    
+    
+    
+
+
 
 </div>
 </body>

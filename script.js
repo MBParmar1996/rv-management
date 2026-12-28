@@ -17,7 +17,8 @@ import {
     deleteDoc,
     doc,
     getDoc,
-    setDoc
+    setDoc,
+    serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 // FIREBASE CONFIGURATION
@@ -2094,4 +2095,538 @@ window.moveImportantContact = async function(id) {
     } catch (error) {
         alert("Unable to move contact: " + error.message);
     }
+};
+
+
+
+
+
+
+// ==========================================
+// PENDING WORK MANAGEMENT
+// FIREBASE 10.14.1 MODULAR SDK
+// ==========================================
+
+let pwWorks = [];
+let pwCurrentId = null;
+let pwEditingId = null;
+
+const pwCollection = () => collection(db, "pending_works");
+
+// SAFE TEXT
+function pwEscape(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(c) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[c];
+    });
+}
+
+// OPEN PAGE
+window.openPendingWork = function() {
+    document.getElementById("home").style.display = "none";
+    document.getElementById("pendingWorkPage").style.display = "block";
+    pwLoadWorks();
+};
+
+// CLOSE PAGE
+window.closePendingWork = function() {
+    document.getElementById("pendingWorkPage").style.display = "none";
+    document.getElementById("home").style.display = "block";
+};
+
+// LOAD WORKS
+async function pwLoadWorks() {
+    try {
+        const snapshot = await getDocs(pwCollection());
+
+        pwWorks = [];
+
+        snapshot.forEach(function(documentSnapshot) {
+            pwWorks.push({
+                id: documentSnapshot.id,
+                ...documentSnapshot.data()
+            });
+        });
+
+        pwRender();
+
+    } catch (error) {
+        console.error("Pending Work Error:", error);
+        alert("Unable to load work: " + error.message);
+    }
+}
+
+// RENDER ALL WORKS
+function pwRender() {
+
+    const activeWorks = pwWorks.filter(work => !work.isTemplate);
+
+    const completed = activeWorks.filter(work =>
+        work.steps &&
+        work.steps.length > 0 &&
+        work.steps.every(step => step.done === true)
+    );
+
+    const pending = activeWorks.filter(work =>
+        !completed.includes(work)
+    );
+
+    document.getElementById("pwTotal").textContent = activeWorks.length;
+    document.getElementById("pwPending").textContent = pending.length;
+    document.getElementById("pwCompleted").textContent = completed.length;
+
+    document.getElementById("pwPendingList").innerHTML =
+        pending.map(pwWorkCard).join("") ||
+        '<p class="pw-empty">No pending work</p>';
+
+    document.getElementById("pwCompletedList").innerHTML =
+        completed.map(pwWorkCard).join("") ||
+        '<p class="pw-empty">No completed work</p>';
+
+    const templates = pwWorks.filter(work => work.isTemplate === true);
+
+    document.getElementById("pwTemplates").innerHTML =
+        templates.map(pwTemplateCard).join("") ||
+        '<p class="pw-empty">No saved templates</p>';
+
+    if (pwCurrentId) {
+        pwRefreshDetails();
+    }
+}
+
+// WORK CARD
+function pwWorkCard(work) {
+
+    const steps = work.steps || [];
+    const done = steps.filter(step => step.done === true).length;
+    const total = steps.length;
+    const percent = total ? Math.round(done / total * 100) : 0;
+    const next = steps.find(step => !step.done);
+
+    return `
+        <div class="pw-work-card">
+            <h4>${pwEscape(work.name)}</h4>
+            <p>${done} of ${total} steps completed</p>
+
+            <div class="pw-progress-track">
+                <div style="width:${percent}%"></div>
+            </div>
+
+            <p><b>Progress:</b> ${percent}%</p>
+            <p><b>Next Step:</b>
+                ${next ? pwEscape(next.text) : "All steps completed"}
+            </p>
+
+            <div class="pw-work-actions">
+                <button onclick="pwOpenDetails('${work.id}')">VIEW</button>
+                <button onclick="pwEditWork('${work.id}')">EDIT</button>
+                <button class="pw-delete"
+                    onclick="pwDeleteWork('${work.id}')">DELETE</button>
+            </div>
+        </div>
+    `;
+}
+
+// TEMPLATE CARD
+function pwTemplateCard(work) {
+
+    return `
+        <div class="pw-work-card">
+            <h4>${pwEscape(work.name)}</h4>
+            <p>Reusable Work Template</p>
+            <p>${(work.steps || []).length} steps</p>
+
+            <div class="pw-work-actions">
+                <button onclick="pwCreateFromTemplate('${work.id}')">
+                    CREATE NEW WORK
+                </button>
+
+                <button onclick="pwEditWork('${work.id}')">EDIT</button>
+
+                <button class="pw-delete"
+                    onclick="pwDeleteWork('${work.id}')">DELETE</button>
+            </div>
+        </div>
+    `;
+}
+
+// SHOW ADD FORM
+window.pwShowAddForm = function() {
+
+    pwEditingId = null;
+
+    document.getElementById("pwFormTitle").textContent = "Add New Work";
+    document.getElementById("pwWorkName").value = "";
+    document.getElementById("pwWorkType").value = "one-time";
+    document.getElementById("pwWorkSteps").value = "";
+
+    document.getElementById("pwWorkForm").style.display = "block";
+
+    document.getElementById("pwWorkForm").scrollIntoView({
+        behavior: "smooth"
+    });
+};
+
+// CANCEL FORM
+window.pwCancelForm = function() {
+    pwEditingId = null;
+    document.getElementById("pwWorkForm").style.display = "none";
+};
+
+// SAVE WORK
+window.pwSaveWork = async function() {
+
+    const name = document.getElementById("pwWorkName").value.trim();
+    const type = document.getElementById("pwWorkType").value;
+    const stepsText = document.getElementById("pwWorkSteps").value.trim();
+
+    if (!name) {
+        alert("Please enter Work Name.");
+        return;
+    }
+
+    const lines = stepsText.split("\n")
+        .map(text => text.trim())
+        .filter(Boolean);
+
+    if (lines.length === 0) {
+        alert("Please enter at least one step.");
+        return;
+    }
+
+    try {
+
+        if (pwEditingId) {
+
+            const oldWork = pwWorks.find(work => work.id === pwEditingId);
+            const oldSteps = oldWork.steps || [];
+
+            const updatedSteps = lines.map((text, index) => ({
+                id: oldSteps[index]?.id || String(Date.now() + index),
+                text: text,
+                done: oldSteps[index]?.done || false
+            }));
+
+            await updateDoc(doc(db, "pending_works", pwEditingId), {
+                name: name,
+                type: type,
+                isTemplate: type === "reusable",
+                steps: updatedSteps,
+                updatedAt: serverTimestamp()
+            });
+
+            pwEditingId = null;
+
+        } else {
+
+            const newWork = {
+                name: name,
+                type: type,
+                isTemplate: type === "reusable",
+
+                steps: lines.map((text, index) => ({
+                    id: String(Date.now() + index),
+                    text: text,
+                    done: false
+                })),
+
+                createdAt: serverTimestamp()
+            };
+
+            await addDoc(pwCollection(), newWork);
+        }
+
+        document.getElementById("pwWorkForm").style.display = "none";
+
+        await pwLoadWorks();
+
+        alert("Work saved successfully.");
+
+    } catch (error) {
+        console.error("Save Work Error:", error);
+        alert("Unable to save work: " + error.message);
+    }
+};
+
+// OPEN DETAILS
+window.pwOpenDetails = function(id) {
+
+    pwCurrentId = id;
+
+    const work = pwWorks.find(item => item.id === id);
+    if (!work) return;
+
+    document.getElementById("pwDetails").style.display = "block";
+
+    pwRefreshDetails();
+
+    document.getElementById("pwDetails").scrollIntoView({
+        behavior: "smooth"
+    });
+};
+
+// REFRESH DETAILS
+function pwRefreshDetails() {
+
+    const work = pwWorks.find(item => item.id === pwCurrentId);
+    if (!work) return;
+
+    const steps = work.steps || [];
+
+    const done = steps.filter(step => step.done === true).length;
+    const total = steps.length;
+    const percent = total ? Math.round(done / total * 100) : 0;
+
+    document.getElementById("pwDetailsName").textContent = work.name;
+
+    document.getElementById("pwDetailsType").textContent =
+        work.isTemplate ? "Reusable Template" : "Active Work";
+
+    document.getElementById("pwProgressText").textContent = percent + "%";
+    document.getElementById("pwProgressBar").style.width = percent + "%";
+
+    document.getElementById("pwStepCount").textContent =
+        done + " of " + total + " steps completed";
+
+    document.getElementById("pwStepsList").innerHTML =
+        steps.map((step, index) => `
+            <div class="pw-step">
+
+                <input type="checkbox"
+                    ${step.done ? "checked" : ""}
+                    onchange="pwToggleStep(${index}, this.checked)">
+
+                <div class="pw-step-text">
+                    ${index + 1}. ${pwEscape(step.text)}
+
+                    <div class="pw-step-actions">
+                        <button onclick="pwEditStep(${index})">EDIT</button>
+                        <button onclick="pwMoveStep(${index}, -1)">↑</button>
+                        <button onclick="pwMoveStep(${index}, 1)">↓</button>
+                        <button class="pw-delete"
+                            onclick="pwDeleteStep(${index})">DELETE</button>
+                    </div>
+                </div>
+
+            </div>
+        `).join("") || "<p>No steps available.</p>";
+}
+
+// UPDATE STEPS
+async function pwUpdateSteps(steps) {
+
+    await updateDoc(doc(db, "pending_works", pwCurrentId), {
+        steps: steps,
+        updatedAt: serverTimestamp()
+    });
+
+    await pwLoadWorks();
+}
+
+// TOGGLE STEP
+window.pwToggleStep = async function(index, checked) {
+
+    const work = pwWorks.find(item => item.id === pwCurrentId);
+    if (!work) return;
+
+    const steps = work.steps.slice();
+    steps[index].done = checked;
+
+    try {
+        await pwUpdateSteps(steps);
+    } catch (error) {
+        console.error(error);
+        alert("Unable to update step: " + error.message);
+    }
+};
+
+// ADD STEP
+window.pwAddStep = async function() {
+
+    const work = pwWorks.find(item => item.id === pwCurrentId);
+    if (!work) return;
+
+    const text = prompt("Enter new step:");
+
+    if (!text || !text.trim()) return;
+
+    const steps = (work.steps || []).slice();
+
+    steps.push({
+        id: String(Date.now()),
+        text: text.trim(),
+        done: false
+    });
+
+    try {
+        await pwUpdateSteps(steps);
+    } catch (error) {
+        console.error(error);
+        alert("Unable to add step: " + error.message);
+    }
+};
+
+// EDIT STEP
+window.pwEditStep = async function(index) {
+
+    const work = pwWorks.find(item => item.id === pwCurrentId);
+    if (!work) return;
+
+    const steps = work.steps.slice();
+
+    const text = prompt("Edit step:", steps[index].text);
+
+    if (!text || !text.trim()) return;
+
+    steps[index].text = text.trim();
+
+    try {
+        await pwUpdateSteps(steps);
+    } catch (error) {
+        console.error(error);
+        alert("Unable to edit step: " + error.message);
+    }
+};
+
+// DELETE STEP
+window.pwDeleteStep = async function(index) {
+
+    if (!confirm("Are you sure you want to delete this step?")) return;
+
+    const work = pwWorks.find(item => item.id === pwCurrentId);
+    if (!work) return;
+
+    const steps = work.steps.slice();
+    steps.splice(index, 1);
+
+    try {
+        await pwUpdateSteps(steps);
+    } catch (error) {
+        console.error(error);
+        alert("Unable to delete step: " + error.message);
+    }
+};
+
+// MOVE STEP
+window.pwMoveStep = async function(index, direction) {
+
+    const work = pwWorks.find(item => item.id === pwCurrentId);
+    if (!work) return;
+
+    const steps = work.steps.slice();
+    const newIndex = index + direction;
+
+    if (newIndex < 0 || newIndex >= steps.length) return;
+
+    const temp = steps[index];
+    steps[index] = steps[newIndex];
+    steps[newIndex] = temp;
+
+    try {
+        await pwUpdateSteps(steps);
+    } catch (error) {
+        console.error(error);
+        alert("Unable to change step order: " + error.message);
+    }
+};
+
+// EDIT WORK
+window.pwEditWork = function(id) {
+
+    const workId = id || pwCurrentId;
+    const work = pwWorks.find(item => item.id === workId);
+
+    if (!work) return;
+
+    pwEditingId = workId;
+
+    document.getElementById("pwFormTitle").textContent = "Edit Work";
+    document.getElementById("pwWorkName").value = work.name;
+    document.getElementById("pwWorkType").value = work.type || "one-time";
+
+    document.getElementById("pwWorkSteps").value =
+        (work.steps || []).map(step => step.text).join("\n");
+
+    document.getElementById("pwWorkForm").style.display = "block";
+
+    document.getElementById("pwWorkForm").scrollIntoView({
+        behavior: "smooth"
+    });
+};
+
+// DELETE WORK
+window.pwDeleteWork = async function(id) {
+
+    const workId = id || pwCurrentId;
+
+    if (!workId) return;
+
+    if (!confirm("Are you sure you want to delete this entire work?")) return;
+
+    try {
+
+        await deleteDoc(doc(db, "pending_works", workId));
+
+        if (pwCurrentId === workId) {
+            pwCloseDetails();
+        }
+
+        await pwLoadWorks();
+
+        alert("Work deleted successfully.");
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to delete work: " + error.message);
+    }
+};
+
+// CREATE WORK FROM TEMPLATE
+window.pwCreateFromTemplate = async function(id) {
+
+    const template = pwWorks.find(work => work.id === id);
+    if (!template) return;
+
+    const name = prompt("Enter new work name:", template.name);
+
+    if (!name || !name.trim()) return;
+
+    try {
+
+        const newWork = {
+            name: name.trim(),
+            type: "one-time",
+            isTemplate: false,
+
+            steps: (template.steps || []).map((step, index) => ({
+                id: String(Date.now() + index),
+                text: step.text,
+                done: false
+            })),
+
+            createdAt: serverTimestamp()
+        };
+
+        await addDoc(pwCollection(), newWork);
+
+        await pwLoadWorks();
+
+        alert("New work created successfully.");
+
+    } catch (error) {
+        console.error(error);
+        alert("Unable to create work: " + error.message);
+    }
+};
+
+// CLOSE DETAILS
+window.pwCloseDetails = function() {
+
+    pwCurrentId = null;
+    document.getElementById("pwDetails").style.display = "none";
 };
