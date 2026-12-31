@@ -2618,3 +2618,151 @@ window.pwCloseDetails = function() {
     pwCurrentId = null;
     document.getElementById("pwDetails").style.display = "none";
 };
+function openANORefresher() {
+    document.getElementById("anoRefresherModule").style.display = "block";
+}
+
+function closeANORefresher() {
+    document.getElementById("anoRefresherModule").style.display = "none";
+}
+
+window.calculateANORefresher = function() {
+    
+    const name = document.getElementById("anoRefName").value.trim();
+    const division = document.getElementById("anoRefDivision").value;
+    const dateValue = document.getElementById("anoRefDate").value;
+    const result = document.getElementById("anoRefResult");
+    
+    if (!name || !division || !dateValue) {
+        alert("Please fill all details.");
+        return;
+    }
+    
+    const commissionDate = new Date(dateValue + "T00:00:00");
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (isNaN(commissionDate.getTime()) || commissionDate > today) {
+        alert("Please enter a valid Commission Date.");
+        return;
+    }
+    
+    // Calculate eligibility dates
+    function addYears(date, years) {
+        const newDate = new Date(date);
+        const month = newDate.getMonth();
+        const day = newDate.getDate();
+        
+        newDate.setDate(1);
+        newDate.setFullYear(newDate.getFullYear() + years);
+        newDate.setMonth(month);
+        
+        const lastDay = new Date(
+            newDate.getFullYear(),
+            month + 1,
+            0
+        ).getDate();
+        
+        newDate.setDate(Math.min(day, lastDay));
+        
+        return newDate;
+    }
+    
+    function formatDate(date) {
+        return date.toLocaleDateString("en-GB");
+    }
+    
+    function calculateCourse(minYears, maxYears) {
+        
+        const fromDate = addYears(commissionDate, minYears);
+        const toDate = addYears(commissionDate, maxYears);
+        
+        let status;
+        
+        if (today < fromDate) {
+            status = "NOT YET ELIGIBLE";
+        } else if (today <= toDate) {
+            status = "ELIGIBLE";
+        } else {
+            status = "ELIGIBILITY PERIOD COMPLETED";
+        }
+        
+        return `
+            <div class="ano-ref-result-card">
+                <h3>${formatDate(fromDate)} to ${formatDate(toDate)}</h3>
+                <p><b>From Date:</b> ${formatDate(fromDate)}</p>
+                <p><b>To Date:</b> ${formatDate(toDate)}</p>
+                <h3>${status}</h3>
+            </div>
+        `;
+    }
+    
+    let ref1Min, ref1Max;
+    
+    if (division === "JD" || division === "JW") {
+        ref1Min = 3;
+        ref1Max = 8;
+    } else {
+        ref1Min = 2;
+        ref1Max = 4;
+    }
+    
+    const ref2Min = 10;
+    const ref2Max = 15;
+    
+    result.innerHTML = `
+        <div class="ano-ref-result-card">
+
+            <h2>${name}</h2>
+            <p><b>Division:</b> ${division}</p>
+            <p><b>Commission Date:</b> ${formatDate(commissionDate)}</p>
+
+            <hr>
+
+            <h3>REFRESHER COURSE I</h3>
+            <p>Eligibility: ${ref1Min} to ${ref1Max} Years</p>
+            ${calculateCourse(ref1Min, ref1Max)}
+
+            <hr>
+
+            <h3>REFRESHER COURSE II</h3>
+            <p>Eligibility: ${ref2Min} to ${ref2Max} Years</p>
+            ${calculateCourse(ref2Min, ref2Max)}
+
+        </div>
+    `;
+};
+window.openANORefresher = function () {
+    const module = document.getElementById("anoRefresherModule");
+
+    if (module) {
+        module.style.display = "block";
+    } else {
+        alert("ANO Refresher screen not found.");
+    }
+};
+
+window.closeANORefresher = function () {
+    document.getElementById("anoRefresherModule").style.display = "none";
+};
+window.openANORefresher = function () {
+    document.getElementById("anoMenuPage").style.display = "none";
+    document.getElementById("anoPromotionPage").style.display = "none";
+    document.getElementById("anoRefresherModule").style.display = "block";
+};
+
+window.closeANORefresher = function () {
+    document.getElementById("anoRefresherModule").style.display = "none";
+    document.getElementById("anoMenuPage").style.display = "block";
+};
+
+window.openANOPromotion = function () {
+    document.getElementById("anoMenuPage").style.display = "none";
+    document.getElementById("anoRefresherModule").style.display = "none";
+    document.getElementById("anoPromotionPage").style.display = "block";
+};
+
+window.backToANOMenu = function () {
+    document.getElementById("anoPromotionPage").style.display = "none";
+    document.getElementById("anoMenuPage").style.display = "block";
+};

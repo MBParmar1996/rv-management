@@ -2067,3 +2067,81 @@ button { cursor: pointer; }
     color: #140f5f !important;
     background: #eeecff;
 }
+#anoRefresherModule {
+    padding: 15px;
+    max-width: 750px;
+    margin: 20px auto;
+}
+
+.ano-ref-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #140f5f;
+    color: white;
+    padding: 15px;
+    border-radius: 10px;
+}
+
+.ano-ref-header h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.ano-ref-header button {
+    background: #fff;
+    color: #140f5f;
+    border: none;
+    padding: 8px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.ano-ref-card {
+    background: #fff;
+    padding: 20px;
+    margin-top: 15px;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+}
+
+.ano-ref-card label {
+    display: block;
+    font-weight: 600;
+    margin-top: 15px;
+}
+
+.ano-ref-card input,
+.ano-ref-card select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 7px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+}
+
+.ano-ref-card > button {
+    width: 100%;
+    background: #140f5f;
+    color: white;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.ano-ref-result-card {
+    margin-top: 20px;
+    padding: 15px;
+    background: #f3f4fb;
+    border-radius: 10px;
+    text-align: center;
+}
+
+.ano-ref-result-card hr {
+    border: 0;
+    border-top: 1px solid #ccc;
+    margin: 18px 0;
+}

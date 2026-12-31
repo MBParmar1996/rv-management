@@ -51,55 +51,111 @@
     
     <!-- ANO MODULE -->
     <div id="anoModule" style="display:none;">
-
-        <div class="card">
-            <h2>ANO MANAGEMENT</h2>
-            <button class="iv-button" onclick="goHome()">Back to Home</button>
-        </div>
-        <div class="card">
+    
+    <!-- ANO MANAGEMENT MENU -->
+    <div class="card" id="anoMenuPage">
+        
+        <h2>ANO MANAGEMENT</h2>
+        
+        <button class="iv-button" onclick="goHome()">Back to Home</button>
+        
+        <div class="ano-button-grid">
             
-            <div class="ano-button-grid">
-                <button class="iv-button">Button 1</button>
-                <button class="iv-button" onclick="openANOPromotion()">ANO PROMOTION CALCULATOR</button>
-                <button class="iv-button">Button 3</button>
-                <button class="iv-button">Button 4</button>
-                <button class="iv-button">Button 5</button>
-                <button class="iv-button">Button 6</button>
-            </div>
+            <button class="iv-button" onclick="openANORefresher()">
+                ANO REFRESHER COURSE
+            </button>
             
-            <div id="anoPromotionPage" style="display:none;">
-                
-                <h2>ANO PROMOTION CALCULATOR</h2>
-                <div class="card">
-                <label>Commission Date</label>
-                <input type="date" id="anoCommissionDate">
-                <label>Wing</label>
-                
-                <select id="anoWing">
-                    <option value="">Select Wing</option>
-                    <option value="JD/JW">JD / JW</option>
-                    <option value="SD/SW">SD / SW</option>
-                </select>
-
-                <label>Current Rank</label>
-                <select id="anoCurrentRank">
-                    <option value="">Select Rank</option>
-                    <option value="SO">S/O</option>
-                    <option value="FO">F/O</option>
-                    <option value="LT">Lt</option>
-                    <option value="CAPT">Capt</option>
-                </select>
-
-                <button class="iv-button" onclick="calculateANOPromotion()">Calculate Promotion</button>
-                <div id="anoPromotionResult"></div>
-
-                </di.v>
-                <button class="iv-button" onclick="backToANOMenu()">Back</button>
-            </div>
+            <button class="iv-button" onclick="openANOPromotion()">
+                ANO PROMOTION CALCULATOR
+            </button>
+            
+            <button class="iv-button">Button 3</button>
+            <button class="iv-button">Button 4</button>
+            <button class="iv-button">Button 5</button>
+            <button class="iv-button">Button 6</button>
             
         </div>
-        </div>
+        
     </div>
+    
+    
+    <!-- PROMOTION CALCULATOR -->
+    <div id="anoPromotionPage" style="display:none;">
+        
+        <h2>ANO PROMOTION CALCULATOR</h2>
+        
+        <div class="card">
+            
+            <label>Commission Date</label>
+            <input type="date" id="anoCommissionDate">
+            
+            <label>Wing</label>
+            <select id="anoWing">
+                <option value="">Select Wing</option>
+                <option value="JD/JW">JD / JW</option>
+                <option value="SD/SW">SD / SW</option>
+            </select>
+            
+            <label>Current Rank</label>
+            <select id="anoCurrentRank">
+                <option value="">Select Rank</option>
+                <option value="SO">S/O</option>
+                <option value="FO">F/O</option>
+                <option value="LT">Lt</option>
+                <option value="CAPT">Capt</option>
+            </select>
+            
+            <button class="iv-button" onclick="calculateANOPromotion()">
+                Calculate Promotion
+            </button>
+            
+            <div id="anoPromotionResult"></div>
+            
+        </div>
+        
+        <button class="iv-button" onclick="backToANOMenu()">Back</button>
+        
+    </div>
+    
+    
+    <!-- REFRESHER COURSE -->
+    <div id="anoRefresherModule" style="display:none;">
+        
+        <div class="ano-ref-header">
+            <h2>ANO REFRESHER COURSE</h2>
+            <button onclick="closeANORefresher()">✕</button>
+        </div>
+        
+        <div class="ano-ref-card">
+            
+            <label>ANO Name</label>
+            <input type="text" id="anoRefName" placeholder="Enter ANO name">
+            
+            <label>Division</label>
+            <select id="anoRefDivision">
+                <option value="">Select Division</option>
+                <option value="JD">JD</option>
+                <option value="JW">JW</option>
+                <option value="SD">SD</option>
+                <option value="SW">SW</option>
+            </select>
+            
+            <label>Commission Date</label>
+            <input type="date" id="anoRefDate">
+            
+            <button class="iv-button" onclick="window.calculateANORefresher()">
+                CHECK ELIGIBILITY
+            </button>
+            
+            <div id="anoRefResult"></div>
+            
+        </div>
+        
+        <button class="iv-button" onclick="closeANORefresher()">Back</button>
+        
+    </div>
+    
+</div>
 
     <!-- =RV MODULE = -->
     <div id="formArea">
