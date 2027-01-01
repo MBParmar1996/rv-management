@@ -47,6 +47,7 @@
         <button class="iv-button" onclick="openTreasuryModule()">TREASURY BILL</button>
         <button class="iv-button" onclick="openImportantContacts()">IMPORTANT CONTACTS</button>
         <button class="iv-button" onclick="openPendingWork()"><i class="fas fa-clipboard-check"></i>PENDING WORK</button>
+        <button class="iv-button" onclick="openWorkflowModule()">WORK FLOW</button>
     </div>
     
     <!-- ANO MODULE -->
@@ -855,6 +856,77 @@
 </div>
 
     <!-- END PENDING WORK MODULE -->
+    
+    <!-- WORK FLOW MODULE -->
+    
+<!-- =====================================
+     WORK FLOW MODULE
+===================================== -->
+
+    <div id="workflowModule" style="display:none;">
+
+    <!-- HEADER -->
+    <div class="wf-header">
+        <h2 style="font-size:30px; margin:0;">
+            WORK FLOW MANAGEMENT
+        </h2>
+    </div>
+
+
+    <!-- MAIN CARD -->
+    <div class="wf-main-card">
+
+        <!-- TOP BAR -->
+        <div class="wf-top-bar">
+
+            <h3>Saved Workflows</h3>
+
+            <button class="wf-add-btn"
+                    onclick="openWorkflowForm()">
+                + ADD NEW WORKFLOW
+            </button>
+
+        </div>
+
+
+        <!-- SAVED WORKFLOW LIST -->
+        <div id="workflowList">
+
+            <p class="wf-loading">
+                Loading workflows...
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <!-- BACK TO HOME - BOTTOM -->
+    <div style="
+        text-align:center;
+        margin:25px 0;
+        padding-bottom:15px;
+    ">
+
+       <button class="wf-back-home" onclick="goHome()">
+    ← Back to Home
+</button>
+
+    </div>
+
+</div>
+
+    
+    <!-- WORK FLOW POPUP -->
+    <div id="workflowOverlay" class="wf-overlay">
+    
+        <div class="wf-popup">
+    
+            <div id="workflowPopupContent"></div>
+    
+        </div>
+    
+    </div>
 
     
     

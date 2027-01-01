@@ -121,6 +121,7 @@ window.goHome = function() {
     document.getElementById("campDocuments").style.display = "none";
     document.getElementById("treasuryModule").style.display = "none";
     document.getElementById("importantContactsModule").style.display = "none";
+    document.getElementById("workflowModule").style.display = "none";
     editingId = null;
     ivEditingId = null;
 };
@@ -2766,3 +2767,741 @@ window.backToANOMenu = function () {
     document.getElementById("anoPromotionPage").style.display = "none";
     document.getElementById("anoMenuPage").style.display = "block";
 };
+
+
+
+/* =========================================
+   WORK FLOW MODULE - FIREBASE V10
+========================================= */
+
+let workflowData = [];
+let wfEditingStepIndex = -1;
+
+// HTML ESCAPE
+function wfEscape(value) {
+    let text = String(value ?? "");
+
+    text = text.replace(/&/g, "&amp;");
+    text = text.replace(/</g, "&lt;");
+    text = text.replace(/>/g, "&gt;");
+    text = text.replace(/"/g, "&quot;");
+    text = text.replace(/'/g, "&#39;");
+
+    return text;
+}
+
+// POPUP
+function wfOpenModal() {
+    document.getElementById("workflowOverlay").style.display = "flex";
+}
+
+function wfClosePopup() {
+    document.getElementById("workflowOverlay").style.display = "none";
+}
+
+/* =========================================
+   OPEN MODULE
+========================================= */
+
+window.openWorkflowModule = async function() {
+    
+    goHome();
+    
+    document.getElementById("home").style.display = "none";
+    document.getElementById("workflowModule").style.display = "block";
+    
+    await wfLoadWorkflows();
+    
+};
+
+/* =========================================
+   LOAD WORKFLOWS
+========================================= */
+
+async function wfLoadWorkflows() {
+
+    const list = document.getElementById("workflowList");
+
+    list.innerHTML = '<p class="wf-loading">Loading workflows...</p>';
+
+    try {
+
+        const snapshot = await getDocs(
+            collection(db, "workflow_templates")
+        );
+
+        workflowData = [];
+
+        snapshot.forEach((item) => {
+
+            workflowData.push({
+                id: item.id,
+                ...item.data()
+            });
+
+        });
+
+        workflowData.sort((a, b) =>
+            (Number(a.order) || 0) - (Number(b.order) || 0)
+        );
+
+        wfRenderList();
+
+    } catch (error) {
+
+        console.error("Workflow loading error:", error);
+
+        list.innerHTML =
+            '<p class="wf-loading">Unable to load workflows.</p>';
+
+        alert("Unable to load workflows: " + error.message);
+    }
+}
+
+/* =========================================
+   DISPLAY MAIN WORKFLOW LIST
+========================================= */
+
+function wfRenderList() {
+
+    const list = document.getElementById("workflowList");
+
+    if (workflowData.length === 0) {
+
+        list.innerHTML = `
+            <div class="wf-loading">
+                No workflows added yet.
+            </div>
+        `;
+
+        return;
+    }
+
+    list.innerHTML = workflowData.map((w, i) => {
+
+        const stepCount = Array.isArray(w.steps)
+            ? w.steps.length
+            : 0;
+
+        return `
+            <div class="wf-row-scroll">
+                <div class="wf-row">
+
+                    <span class="wf-number">
+                        ${String(i + 1).padStart(2, "0")}
+                    </span>
+
+                    <span class="wf-name"
+                        title="${wfEscape(w.name)}">
+                        ${wfEscape(w.name)}
+                    </span>
+
+                    <span class="wf-count">
+                        ${stepCount} Steps
+                    </span>
+
+                    <button class="wf-icon-btn wf-view"
+                        onclick="wfView('${w.id}')"
+                        title="View Steps">👁️</button>
+
+                    <button class="wf-icon-btn wf-edit"
+                        onclick="wfOpenWorkflowForm('${w.id}')"
+                        title="Edit Workflow">✏️</button>
+
+                    <button class="wf-icon-btn wf-delete"
+                        onclick="wfDeleteWorkflow('${w.id}')"
+                        title="Delete Workflow">🗑️</button>
+
+                    <button class="wf-icon-btn wf-move"
+                        onclick="wfMoveWorkflow('${w.id}', -1)"
+                        title="Move Up"
+                        ${i === 0 ? "disabled" : ""}>↑</button>
+
+                    <button class="wf-icon-btn wf-move"
+                        onclick="wfMoveWorkflow('${w.id}', 1)"
+                        title="Move Down"
+                        ${i === workflowData.length - 1 ? "disabled" : ""}>↓</button>
+
+                </div>
+            </div>
+        `;
+
+    }).join("");
+}
+
+/* =========================================
+   ADD / EDIT WORKFLOW
+========================================= */
+
+function openWorkflowForm() {
+    wfOpenWorkflowForm("");
+}
+
+function wfOpenWorkflowForm(id) {
+
+    const existing = workflowData.find(w => w.id === id);
+
+    document.getElementById("workflowPopupContent").innerHTML = `
+
+        <div class="wf-popup-header">
+
+            <h3>${existing ? "EDIT WORKFLOW" : "ADD NEW WORKFLOW"}</h3>
+
+            <button class="wf-close"
+                onclick="wfClosePopup()">×</button>
+
+        </div>
+
+        <div class="wf-form-group">
+
+            <label>Workflow Name</label>
+
+            <input type="text"
+                id="wfWorkflowName"
+                maxlength="150"
+                placeholder="Enter workflow name"
+                value="${wfEscape(existing?.name || "")}">
+
+        </div>
+
+        <div class="wf-form-group">
+
+            <label>Description (Optional)</label>
+
+            <textarea id="wfWorkflowDescription"
+                placeholder="Enter short description">${wfEscape(existing?.description || "")}</textarea>
+
+        </div>
+
+        <button class="wf-save-btn"
+            onclick="wfSaveWorkflow('${id}')">
+            SAVE WORKFLOW
+        </button>
+
+        <button class="wf-cancel-btn"
+            onclick="wfClosePopup()">
+            CANCEL
+        </button>
+    `;
+
+    wfOpenModal();
+}
+
+/* =========================================
+   SAVE WORKFLOW
+========================================= */
+
+async function wfSaveWorkflow(id) {
+
+    const name = document.getElementById("wfWorkflowName").value.trim();
+
+    const description = document.getElementById("wfWorkflowDescription").value.trim();
+
+    if (!name) {
+        alert("Please enter workflow name.");
+        return;
+    }
+
+    try {
+
+        if (id) {
+
+            await updateDoc(doc(db, "workflow_templates", id), {
+                name: name,
+                description: description
+            });
+
+        } else {
+
+            await addDoc(collection(db, "workflow_templates"), {
+
+                name: name,
+                description: description,
+                steps: [],
+                order: workflowData.length
+
+            });
+
+        }
+
+        wfClosePopup();
+
+        await wfLoadWorkflows();
+
+        alert("Workflow saved successfully.");
+
+    } catch (error) {
+
+        console.error("Workflow save error:", error);
+
+        alert("Unable to save workflow: " + error.message);
+    }
+}
+
+/* =========================================
+   DELETE WORKFLOW
+========================================= */
+
+async function wfDeleteWorkflow(id) {
+
+    if (!confirm("Are you sure you want to delete this workflow?")) {
+        return;
+    }
+
+    try {
+
+        await deleteDoc(doc(db, "workflow_templates", id));
+
+        await wfLoadWorkflows();
+
+        await wfRenumberWorkflows();
+
+        alert("Workflow deleted successfully.");
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Unable to delete workflow: " + error.message);
+    }
+}
+
+/* =========================================
+   RENUMBER WORKFLOWS
+========================================= */
+
+async function wfRenumberWorkflows() {
+
+    try {
+
+        await Promise.all(
+
+            workflowData.map((w, i) =>
+                updateDoc(doc(db, "workflow_templates", w.id), {
+                    order: i
+                })
+            )
+
+        );
+
+        await wfLoadWorkflows();
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to renumber workflows.");
+    }
+}
+
+/* =========================================
+   MOVE WORKFLOW UP / DOWN
+========================================= */
+
+async function wfMoveWorkflow(id, direction) {
+
+    const index = workflowData.findIndex(w => w.id === id);
+
+    const newIndex = index + direction;
+
+    if (index < 0 || newIndex < 0 || newIndex >= workflowData.length) {
+        return;
+    }
+
+    const updated = [...workflowData];
+
+    const temp = updated[index];
+
+    updated[index] = updated[newIndex];
+
+    updated[newIndex] = temp;
+
+    try {
+
+        await Promise.all(
+
+            updated.map((w, i) =>
+                updateDoc(doc(db, "workflow_templates", w.id), {
+                    order: i
+                })
+            )
+
+        );
+
+        await wfLoadWorkflows();
+
+    } catch (error) {
+
+        console.error(error);
+        alert("Unable to change workflow order.");
+    }
+}
+
+/* =========================================
+   VIEW WORKFLOW STEPS
+========================================= */
+
+function wfView(id) {
+
+    const workflow = workflowData.find(w => w.id === id);
+
+    if (!workflow) return;
+
+    if (!Array.isArray(workflow.steps)) {
+        workflow.steps = [];
+    }
+
+    wfRenderSteps(workflow);
+
+    wfOpenModal();
+}
+
+
+
+function wfRenderSteps(workflow) {
+
+    const steps = workflow.steps || [];
+
+    const stepHTML = steps.map((step, i) => `
+
+        <div class="wf-step-scroll">
+
+            <div class="wf-step-row">
+
+                <input type="checkbox"
+                    class="wf-step-checkbox"
+                    ${step.completed === true ? "checked" : ""}
+                    onchange="wfUpdateStepStatus('${workflow.id}', ${i}, this.checked, this)">
+
+                <span class="wf-step-number">
+                    ${String(i + 1).padStart(2, "0")}
+                </span>
+
+                <span class="wf-step-text"
+                    title="${wfEscape(step.text)}">
+                    ${wfEscape(step.text)}
+                </span>
+
+                <button class="wf-action-btn wf-edit"
+                    onclick="wfOpenStepForm('${workflow.id}', ${i})"
+                    title="Edit Step">✏️</button>
+
+                <button class="wf-action-btn wf-delete"
+                    onclick="wfDeleteStep('${workflow.id}', ${i})"
+                    title="Delete Step">🗑️</button>
+
+                <button class="wf-action-btn wf-move"
+                    onclick="wfMoveStep('${workflow.id}', ${i}, -1)"
+                    title="Move Up"
+                    ${i === 0 ? "disabled" : ""}>↑</button>
+
+                <button class="wf-action-btn wf-move"
+                    onclick="wfMoveStep('${workflow.id}', ${i}, 1)"
+                    title="Move Down"
+                    ${i === steps.length - 1 ? "disabled" : ""}>↓</button>
+
+            </div>
+        </div>
+
+    `).join("");
+
+    document.getElementById("workflowPopupContent").innerHTML = `
+
+        <div class="wf-popup-header">
+
+            <h3>${wfEscape(workflow.name)}</h3>
+
+            <button class="wf-close"
+                onclick="wfClosePopup()">×</button>
+
+        </div>
+
+        <div class="wf-popup-subtitle">
+            WORKFLOW PROCEDURE • ${steps.length} STEPS
+        </div>
+
+        ${workflow.description ? `
+            <p style="color:#475569;font-size:13px;">
+                ${wfEscape(workflow.description)}
+            </p>
+        ` : ""}
+
+        <div id="wfStepList">
+
+            ${stepHTML || `
+                <p class="wf-loading">No steps added yet.</p>
+            `}
+
+        </div>
+
+        <button class="wf-add-step"
+            onclick="wfOpenStepForm('${workflow.id}', -1)">
+            + ADD NEW STEP
+        </button>
+
+        <button class="wf-save-btn"
+            onclick="wfClosePopup()">
+            CLOSE
+        </button>
+    `;
+}
+
+
+// SAVE CHECKBOX STATUS IN FIREBASE
+
+window.wfUpdateStepStatus = async function(id, index, checked, checkbox) {
+
+    try {
+
+        const workflow = workflowData.find(item => item.id === id);
+
+        if (!workflow) return;
+
+        const updatedSteps = workflow.steps.map((step, i) => {
+
+            if (i === index) {
+                return {
+                    ...step,
+                    completed: checked
+                };
+            }
+
+            return step;
+
+        });
+
+        await updateDoc(
+            doc(db, "workflow_templates", id),
+            {
+                steps: updatedSteps
+            }
+        );
+
+        workflow.steps = updatedSteps;
+
+    } catch (error) {
+
+        console.error("Checkbox save error:", error);
+
+        if (checkbox) {
+            checkbox.checked = !checked;
+        }
+
+        alert("Unable to save checkbox status: " + error.message);
+
+    }
+
+};
+
+
+
+/* =========================================
+   ADD / EDIT STEP FORM
+========================================= */
+
+function wfOpenStepForm(workflowId, index) {
+
+    const workflow = workflowData.find(w => w.id === workflowId);
+
+    if (!workflow) return;
+
+    wfEditingStepIndex = index;
+
+    const step = index >= 0
+        ? workflow.steps[index]
+        : null;
+
+    document.getElementById("workflowPopupContent").innerHTML = `
+
+        <div class="wf-popup-header">
+
+            <h3>${step ? "EDIT STEP" : "ADD NEW STEP"}</h3>
+
+            <button class="wf-close"
+                onclick="wfView('${workflowId}')">×</button>
+
+        </div>
+
+        <div class="wf-popup-subtitle">
+            ${wfEscape(workflow.name)}
+        </div>
+
+        <div class="wf-form-group">
+
+            <label>Step Number</label>
+
+            <input type="text"
+                value="${String(index >= 0 ? index + 1 : workflow.steps.length + 1).padStart(2, "0")}"
+                disabled>
+
+        </div>
+
+        <div class="wf-form-group">
+
+            <label>Step Description</label>
+
+            <input type="text"
+                id="wfStepDescription"
+                maxlength="500"
+                placeholder="Enter step description"
+                value="${wfEscape(step?.text || "")}">
+
+        </div>
+
+        <button class="wf-save-btn"
+            onclick="wfSaveStep('${workflowId}')">
+            SAVE STEP
+        </button>
+
+        <button class="wf-cancel-btn"
+            onclick="wfView('${workflowId}')">
+            CANCEL
+        </button>
+    `;
+}
+
+/* =========================================
+   SAVE STEP
+========================================= */
+
+async function wfSaveStep(workflowId) {
+
+    const workflow = workflowData.find(w => w.id === workflowId);
+
+    if (!workflow) return;
+
+    const description = document.getElementById("wfStepDescription").value.trim();
+
+    if (!description) {
+        alert("Please enter step description.");
+        return;
+    }
+
+    const steps = [...(workflow.steps || [])];
+
+    if (wfEditingStepIndex >= 0) {
+
+        steps[wfEditingStepIndex] = {
+            text: description
+        };
+
+    } else {
+
+        steps.push({
+            text: description
+        });
+    }
+
+    try {
+
+        await updateDoc(doc(db, "workflow_templates", workflowId), {
+            steps: steps
+        });
+
+        await wfLoadWorkflows();
+
+        wfView(workflowId);
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Unable to save step: " + error.message);
+    }
+}
+
+/* =========================================
+   DELETE STEP
+========================================= */
+
+async function wfDeleteStep(workflowId, index) {
+
+    if (!confirm("Are you sure you want to delete this step?")) {
+        return;
+    }
+
+    const workflow = workflowData.find(w => w.id === workflowId);
+
+    if (!workflow) return;
+
+    const steps = [...(workflow.steps || [])];
+
+    steps.splice(index, 1);
+
+    try {
+
+        await updateDoc(doc(db, "workflow_templates", workflowId), {
+            steps: steps
+        });
+
+        await wfLoadWorkflows();
+
+        wfView(workflowId);
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Unable to delete step: " + error.message);
+    }
+}
+
+/* =========================================
+   MOVE STEP UP / DOWN
+========================================= */
+
+async function wfMoveStep(workflowId, index, direction) {
+
+    const workflow = workflowData.find(w => w.id === workflowId);
+
+    if (!workflow) return;
+
+    const steps = [...(workflow.steps || [])];
+
+    const newIndex = index + direction;
+
+    if (newIndex < 0 || newIndex >= steps.length) {
+        return;
+    }
+
+    const temp = steps[index];
+
+    steps[index] = steps[newIndex];
+
+    steps[newIndex] = temp;
+
+    try {
+
+        await updateDoc(doc(db, "workflow_templates", workflowId), {
+            steps: steps
+        });
+
+        await wfLoadWorkflows();
+
+        wfView(workflowId);
+
+    } catch (error) {
+
+        console.error(error);
+
+        alert("Unable to change step order: " + error.message);
+    }
+}
+
+/* =========================================
+   MAKE FUNCTIONS AVAILABLE TO HTML BUTTONS
+========================================= */
+
+window.openWorkflowModule = openWorkflowModule;
+window.openWorkflowForm = openWorkflowForm;
+window.wfOpenWorkflowForm = wfOpenWorkflowForm;
+window.wfSaveWorkflow = wfSaveWorkflow;
+window.wfDeleteWorkflow = wfDeleteWorkflow;
+window.wfMoveWorkflow = wfMoveWorkflow;
+window.wfView = wfView;
+window.wfOpenStepForm = wfOpenStepForm;
+window.wfSaveStep = wfSaveStep;
+window.wfDeleteStep = wfDeleteStep;
+window.wfMoveStep = wfMoveStep;
+window.wfClosePopup = wfClosePopup;
+
+
