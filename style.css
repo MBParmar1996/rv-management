@@ -2525,3 +2525,54 @@ button { cursor: pointer; }
     position: relative;
     z-index: 10;
 }
+
+/* TWO WORKS IN ONE ROW */
+
+.pw-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    width: 100%;
+    align-items: start;
+}
+
+/* Prevent card overflow */
+
+.pw-grid > * {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Mobile layout */
+
+@media (max-width: 480px) {
+    .pw-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+    }
+}
+/* MONTHLY TASKS - FULL WIDTH */
+
+#monthlyTasksPage {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 5px;
+    box-sizing: border-box;
+}
+
+#monthlyTasksPage h3,
+#monthlyTasksPage p,
+#monthlyTasksPage label,
+#monthlyTasksPage input,
+#monthlyTasksPage textarea,
+#monthlyTasksPage button,
+#monthlyTasksPage #monthlyTasksHistory {
+    box-sizing: border-box;
+}
+
+#monthlyTasksPage input,
+#monthlyTasksPage textarea {
+    width: 100%;
+}
